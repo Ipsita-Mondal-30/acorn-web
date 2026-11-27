@@ -14,17 +14,22 @@ export default function Home() {
   const pending = reminders.filter((r) => !r.done).length;
   return (
     <div className="flex flex-col gap-8">
-      <section className="text-center">
-        <h1 className="text-3xl font-extrabold">Hey Acorn…</h1>
-        <p className="text-bark/70">Ask for anything you saved — in English, हिन्दी or Hinglish.</p>
-        <div className="mt-3"><Assistant /></div>
-      </section>
-      <section className="grid gap-3 sm:grid-cols-4">
-        {[["/assistant", "🎙️", "Open assistant"], ["/learn", "🧠", "Quiz me"], ["/opportunities", "💼", `${upcoming} open deadlines`], ["/reminders", "⏰", `${pending} reminders`]].map(([h, i, l]) => (
-          <Link key={h} href={h} className="card text-center font-semibold hover:border-acorn"><div className="text-2xl">{i}</div>{l}</Link>))}
+      <section className="relative text-center">
+        <span className="floaty absolute left-2 top-2 text-5xl sm:left-10" aria-hidden>✏️</span>
+        <span className="floaty absolute right-2 top-0 text-5xl [animation-delay:1s] sm:right-10" aria-hidden>🚀</span>
+        <h1 className="mx-auto max-w-3xl text-5xl sm:text-7xl">Say <span className="text-sun">“Hey Acorn”</span><br />and <span className="hl">remember</span> everything</h1>
+        <p className="mx-auto mt-3 max-w-xl text-bark/70">Ask for anything you saved — in English, हिन्दी or Hinglish.</p>
+        <div className="panel mt-6"><Assistant /></div>
       </section>
       <section>
-        <div className="mb-2 flex items-center justify-between"><h2 className="text-xl font-bold">Recent memories</h2>
+        <h2 className="mb-3 text-3xl sm:text-4xl">Jump <span className="sticker bg-mint text-[#1f1f1f]">straight</span> in</h2>
+        <div className="grid gap-4 sm:grid-cols-4">
+          {[["/assistant", "🎙️", "Voice assistant", "Talk to your memory", "bg-sun"], ["/learn", "🎓", "Quiz me", "Revise saved notes", "bg-indigo2 !text-white"], ["/opportunities", "💼", `${upcoming} open deadlines`, "Internships & more", "bg-pinky"], ["/reminders", "⏰", `${pending} reminders`, "Never miss a date", "bg-mint"]].map(([h, i, l, d, c]) => (
+            <Link key={h} href={h} className={`flex flex-col gap-1 rounded-3xl p-4 text-[#1f1f1f] transition hover:-translate-y-1 hover:rotate-1 ${c}`}><div className="text-5xl drop-shadow">{i}</div><b className="text-lg leading-tight">{l}</b><span className="text-sm opacity-80">{d}</span></Link>))}
+        </div>
+      </section>
+      <section>
+        <div className="mb-2 flex items-center justify-between"><h2 className="text-3xl">Recent <span className="hl">memories</span></h2>
           <div className="flex gap-2"><button className="btn btn-sec" onClick={() => setAdding(!adding)}>＋ Save something</button><Link className="btn btn-sec" href="/library">See all</Link></div></div>
         {adding && <div className="mb-3"><AddMemory onDone={() => setAdding(false)} /></div>}
         {!hydrated ? <div className="skel w-full" /> : recent.length === 0 ? <div className="card text-center text-bark/70">Nothing saved yet. Tap “Save something”, or say “Save a note: …”.</div> :

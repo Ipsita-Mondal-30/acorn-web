@@ -29,7 +29,7 @@ function Learn() {
     <div className="flex flex-col gap-3">
       <h1 className="text-2xl font-extrabold">Learning mode</h1>
       <p className="text-bark/70">Questions are built only from what you saved, and each one names its source.</p>
-      <div className="flex flex-wrap gap-2">{topics.map((t) => <button key={t} className={`chip ${topic === t ? "!bg-bark !text-white" : ""}`} onClick={() => start(t)}>{TOPICS[t].label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{topics.map((t) => <button key={t} className={`chip ${topic === t ? "!bg-sun !text-[#1f1f1f]" : ""}`} onClick={() => start(t)}>{TOPICS[t].label}</button>)}</div>
       {!topic && <div className="card text-bark/70">Pick a topic above, or say “Hey Acorn, quiz me on JavaScript”.</div>}
       {topic && qs.length === 0 && <div className="card">Not enough saved text on this topic to build questions yet. <Link href="/library" className="underline">Save more material</Link>.</div>}
       {topic && qs.length > 0 && done && (
