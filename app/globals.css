@@ -1,0 +1,15 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { @apply bg-cream text-bark antialiased; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; }
+.btn { @apply inline-flex items-center justify-center gap-1 rounded-xl bg-bark px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40; }
+.btn-sec { @apply bg-white text-bark border border-line; }
+.btn-amber { @apply bg-acorn; }
+.chip { @apply rounded-full border border-line bg-white px-3 py-1.5 text-sm hover:border-acorn; }
+.input { @apply rounded-xl border border-line bg-white px-3 py-2 text-sm w-full; }
+.card { @apply rounded-2xl border border-line bg-white p-4; }
+@keyframes ping2 { 0% { transform: scale(.8); opacity: .7 } 100% { transform: scale(1.7); opacity: 0 } }
+@keyframes breathe { 50% { transform: scale(1.05) } }
+@keyframes shimmer { to { background-position: -200% 0 } }
+.ring-anim { animation: ping2 1.4s infinite; }
+.breathe { animation: breathe 3s ease-in-out infinite; }
+.skel { height: 14px; border-radius: 6px; background: linear-gradient(90deg,#eee 25%,#f7f1e6 50%,#eee 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important } }

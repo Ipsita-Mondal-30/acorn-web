@@ -1,0 +1,10 @@
+services:
+  acorn:
+    build: .
+    ports:
+      - "${ACORN_PORT:-3737}:3100"
+    environment:
+      # All optional — the app runs fully without any of them.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+    restart: unless-stopped
