@@ -1,61 +1,50 @@
-# 🌰 Acorn — voice-first memory companion (web)
+# 🌰 Acorn — voice memory that follows you around the web
 
-Say "Hey Acorn…" and find what you saved — English, हिन्दी or Hinglish. Responsive Next.js 14 + TypeScript + Tailwind web app. Web only in this phase; the engine (`lib/engine.ts`, `lib/extract.ts`, `lib/quiz.ts`) is framework-free TypeScript so it can be reused by React Native later.
+Press a shortcut on **any page** (LinkedIn, YouTube, Instagram, LeetCode…), say what you want, and Acorn remembers or recalls it. Speech-to-text by **Whisper**. English, हिन्दी and Hinglish.
 
-## Run with Docker (no extra steps)
+- *"Save this post"* on LinkedIn → saved with its text; if the post says **"2 days left"** / **"apply by 30 Nov"** / **"last date 15/12/2026"**, Acorn extracts the deadline and creates reminders: an immediate heads-up if it's ≤ 2 days away, plus 9 am the day before and the day of.
+- *"Save this"* on a YouTube video → saved with the **timestamp** you were at.
+- On a DSA problem: *"Did I save anything for this question?"* → searches your memory using the page you're on.
+- *"Anything I need to remember today?"* → due reminders and deadlines.
+- Reminders arrive as **desktop notifications** from the extension, wherever you are.
+
+No sample data: Acorn starts empty and only knows what you save.
+
+## Run (no extra steps)
 ```bash
 docker compose up --build
 ```
-Then open **http://localhost:3737** (Chrome or Edge for voice; set `ACORN_PORT` to change the host port). No `.env` file, database or API key is required.
+Open **http://localhost:3737** (web app: library, opportunities, learning/quiz, reminders, settings). Data persists in the `acorn-data` Docker volume.
 
-### Environment variables / API keys
-**All optional.** Nothing is needed for the demo to work.
+## Install the browser extension (Chrome / Edge / Brave)
+1. `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the `extension/` folder.
+2. Press **Option+Shift+A** (Alt+Shift+A on Windows/Linux) on any website. (Cmd+A / Cmd+S can't be used — the browser owns them for select-all / save. Change the key at `chrome://extensions/shortcuts`.)
+3. First use on a site: allow the microphone for that site.
+4. Right-click → **Save to Acorn** also works without speaking. On a busy feed (LinkedIn), **select the post text first** so Acorn saves that post rather than the page's first post.
 
-| Variable | Required | Purpose |
+## Environment variables / API keys (all optional)
+| Variable | Needed for | Notes |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | No | Enables LLM phrasing of answers (`/api/assistant`, server-side only). Without it Acorn uses its on-device rule-based engine. To use: `ANTHROPIC_API_KEY=sk-... docker compose up --build` |
-| `ANTHROPIC_MODEL` | No | Defaults to `claude-sonnet-5-5`. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | No | Reserved for the Supabase backend; **not used by the current build** (see limits below). |
+| `OPENAI_API_KEY` | **Whisper** speech-to-text | Server-side only. Without it, Acorn falls back to the browser's built-in speech recognition (Chrome/Edge). |
+| `WHISPER_URL` | Self-hosted Whisper | Any OpenAI-compatible `/v1/audio/transcriptions` endpoint (e.g. faster-whisper-server) instead of OpenAI. |
+| `WHISPER_MODEL` | Model name | default `whisper-1` |
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | LLM phrasing of answers | Rule-based intent engine works without it; with it, answers are re-phrased strictly from retrieved memories. |
+| `ACORN_PORT` | host port | default `3737` |
+| `TZ` | reminder times | default `Asia/Kolkata` |
 
-## Run without Docker
-```bash
-npm install
-npm run dev        # http://localhost:3100  (use Chrome or Edge for speech)
-npm run build && npm start
-```
-Works with **zero configuration** (demo engine + sample data in `localStorage`). Optional env vars (`.env.example`):
+Set them in a `.env` file next to `docker-compose.yml` (see `.env.example`), e.g. `OPENAI_API_KEY=sk-... docker compose up --build`.
 
-| Variable | Purpose |
-|---|---|
-| `ANTHROPIC_API_KEY` | Enables LLM phrasing of answers via `/api/assistant` (server-side only). Off → rule-based engine. |
-| `ANTHROPIC_MODEL` | Defaults to `claude-sonnet-5-5`. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | For the Supabase backend (see below). |
+## Architecture
+`extension/` (MV3: hotkey, overlay, recorder, notifications) → `Next.js API` (`/api/transcribe` Whisper proxy, `/api/ask` intent engine, `/api/memories`, `/api/reminders`) → JSON store in `/data`. The web app uses the same API. Engine: `lib/engine.ts` (intents), `lib/extract.ts` (deadlines + reminder policy), `lib/quiz.ts`.
 
-## Pages
-Home · Assistant · Library · Memory detail (`/library/[id]`) · Learn (quiz) · Opportunities · Reminders · Settings.
-
-## What works (verified in a browser, see "Testing")
-- Find a saved internship and its deadline; find all system design resources; explain a saved article.
-- Context-aware follow-ups ("requirements", "checklist", "remind me") with no repeated context.
-- Hinglish queries, e.g. "Mujhe kal ke interview ke liye system design revise karna hai" (replies in Hinglish).
-- Reminders always ask for confirmation (date + title) before being created; missing time/title → short clarification.
-- Save a note/link by voice or text, then retrieve it; deadlines are extracted only when the text states a date.
-- Cloze quizzes generated from your saved text (each question cites its source), typed or voice answers, scoring.
-- Loading, listening, processing, speaking, empty, success and error states; editable transcript; low-confidence "Did you say…?" prompt; noise warning.
-- Every answer based on saved content lists its sources; unknown queries get "I couldn't find that" — never invented content.
-
-## What is NOT done / needs integrations (honest list)
-- **Auth + Supabase are not wired into the UI.** `supabase/migrations/001_init.sql` defines the schema (RLS per user, pgvector, private storage bucket) but data lives in `localStorage`. To go multi-user: run the migration, add Supabase Auth, and replace `lib/store.tsx` persistence with Supabase queries.
-- **Semantic (vector) retrieval** is not active: search is keyword/topic/source/time scoring. The `embedding` column and `match_memories()` function are ready; you need an embeddings provider and an ingestion route.
-- **LLM** is optional and only rephrases answers from retrieved memories; it was **not tested** without an API key available here. Intent detection and extraction are rule-based.
-- **Image/PDF text extraction (OCR)** is not implemented; files keep their name and the text you paste. Text/Markdown files are read in the browser.
-- **Wake word** ("Hey Acorn" hands-free) is not in this build — the mic button starts listening and greets you. Always-on listening needs a dedicated wake-word service.
-- **Phone-call / push reminders** are simulated in the browser (speaks the reminder), no real calls.
-- **Speech quality** depends on the browser's engine (Chrome/Edge). Accent/noise accuracy is whatever that engine delivers; Acorn only adds confidence checks and manual correction. Real-microphone behaviour was not testable in the automated browser used for development.
-- PWA install not included.
-
-## Testing
-`npx tsc --noEmit` passes and `npm run build` succeeds. Core journeys were driven through the real UI (typed input → full assistant pipeline) in a browser; see the list above.
+## Honest status
+- **Verified by running:** the Docker build/start; saving a page via `/api/ask` with page context; relative-deadline extraction ("2 days left") and reminder creation; due-reminder delivery endpoint; "anything today?"; "related to this page" search; Whisper route returns a clear 503 when unconfigured; type-check and build pass; extension JS passes syntax checks.
+- **NOT verified (needs your machine):** the extension in real Chrome (hotkey, overlay, mic capture, notifications), and Whisper transcription itself — no OpenAI key or microphone was available during development. Expect to fix small issues on first load.
+- **Hinglish + Whisper:** Whisper auto-detects language; accuracy on code-mixed speech is decent but not perfect — you can edit the transcript in the web app.
+- **Scraping limits:** page text comes from the DOM (LinkedIn/Instagram change their markup often). Selecting text first is the most reliable.
+- **No login / single user.** Anyone who can reach port 3737 can read your memories — don't expose it publicly. A multi-user Supabase schema is in `supabase/migrations` but is not wired in.
+- **Semantic (vector) search** is not active; search is keyword/topic/source/time based. Image/PDF OCR is not implemented. Reminders are desktop notifications, not phone calls.
+- **Privacy:** audio is sent to the Whisper provider you configure; if an LLM key is set, the few relevant memories are sent to that provider.
 
 ## Wispr Flow
-Wispr Flow is used as a development tool only. Record your actual usage in `docs/WISPR_FLOW_LOG.md`.
+A development tool only (not part of Acorn's runtime). Record your actual usage in `docs/WISPR_FLOW_LOG.md`.

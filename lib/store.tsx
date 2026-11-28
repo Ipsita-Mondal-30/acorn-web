@@ -1,101 +1,78 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ChatMsg, Memory, Reminder, Settings } from "./types";
-import { seedMemories } from "./seed";
-import { Ctx, Effect, Reply, respond } from "./engine";
+import { Ctx, Reply } from "./engine";
 import { useRouter } from "next/navigation";
 
-const KEY = "acorn.v2";
 const DEFAULT_SETTINGS: Settings = { lang: "en-IN", speak: true, rate: 1, autoListen: false };
-interface Persisted { memories: Memory[]; reminders: Reminder[]; settings: Settings }
-interface Store extends Persisted {
-  hydrated: boolean; chat: ChatMsg[]; busy: boolean; llm: boolean;
-  addMemory: (m: Memory) => void; updateMemory: (id: string, p: Partial<Memory>) => void; deleteMemory: (id: string) => void;
-  addReminder: (r: Omit<Reminder, "id" | "done">) => void; patchReminder: (id: string, p: Partial<Reminder>) => void; deleteReminder: (id: string) => void;
-  setSettings: (p: Partial<Settings>) => void; resetAll: () => void; clearMemories: () => void;
+interface Health { whisper: boolean; llm: boolean }
+interface Store {
+  memories: Memory[]; reminders: Reminder[]; settings: Settings; health: Health; hydrated: boolean; offline: boolean; chat: ChatMsg[]; busy: boolean;
+  refresh: () => Promise<void>;
+  addMemoryRaw: (p: { title?: string; content: string; url?: string }) => Promise<Memory | null>;
+  updateMemory: (id: string, p: Partial<Memory>) => void; deleteMemory: (id: string) => void;
+  addReminder: (r: { title: string; due: number; memoryId?: string }) => void; patchReminder: (id: string, p: Partial<Reminder>) => void; deleteReminder: (id: string) => void;
+  setSettings: (p: Partial<Settings>) => void; clearAll: () => void;
   send: (text: string, opts?: { confidence?: number }) => Promise<Reply | null>;
-  pushAcorn: (text: string, extra?: Partial<ChatMsg>) => void;
-  clearChat: () => void;
+  pushAcorn: (text: string, extra?: Partial<ChatMsg>) => void; clearChat: () => void;
 }
 const Ctx_ = createContext<Store | null>(null);
 export const useStore = () => { const s = useContext(Ctx_); if (!s) throw new Error("StoreProvider missing"); return s; };
-
-const freshReminders = (mems: Memory[]): Reminder[] =>
-  mems.filter((m) => m.deadline).map((m) => { const d = new Date(m.deadline!); d.setDate(d.getDate() - 1); d.setHours(9, 0, 0, 0); return { id: "auto-" + m.id, title: "Apply: " + m.title, due: +d, done: false, memoryId: m.id, auto: true }; });
+const j = (method: string, body?: unknown) => ({ method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [data, setData] = useState<Persisted>({ memories: [], reminders: [], settings: DEFAULT_SETTINGS });
-  const [hydrated, setHydrated] = useState(false);
-  const [chat, setChat] = useState<ChatMsg[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [llm, setLlm] = useState(false);
+  const [data, setData] = useState({ memories: [] as Memory[], reminders: [] as Reminder[], settings: DEFAULT_SETTINGS, health: { whisper: false, llm: false } });
+  const [hydrated, setHydrated] = useState(false); const [offline, setOffline] = useState(false);
+  const [chat, setChat] = useState<ChatMsg[]>([]); const [busy, setBusy] = useState(false);
   const ctxRef = useRef<Ctx>({});
-  const dataRef = useRef(data); dataRef.current = data;
 
-  useEffect(() => {
-    let d: Persisted | null = null;
-    try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch {}
-    if (!d) { const m = seedMemories(); d = { memories: m, reminders: freshReminders(m), settings: DEFAULT_SETTINGS }; }
-    setData({ ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } }); setHydrated(true);
-    fetch("/api/assistant").then((r) => r.json()).then((j) => setLlm(!!j.available)).catch(() => {});
+  const refresh = useCallback(async () => {
+    try { const r = await fetch("/api/state", { cache: "no-store" }); if (!r.ok) throw new Error(); const d = await r.json(); setData({ memories: d.memories, reminders: d.reminders, settings: { ...DEFAULT_SETTINGS, ...d.settings }, health: d.health }); setOffline(false); }
+    catch { setOffline(true); } finally { setHydrated(true); }
   }, []);
-  useEffect(() => { if (hydrated) localStorage.setItem(KEY, JSON.stringify(data)); }, [data, hydrated]);
+  useEffect(() => { refresh(); const t = setInterval(refresh, 6000); return () => clearInterval(t); }, [refresh]);
 
-  const up = (f: (d: Persisted) => Persisted) => setData((d) => f(d));
-  const addMemory = useCallback((m: Memory) => up((d) => ({ ...d, memories: [m, ...d.memories], reminders: m.deadline ? [...d.reminders, ...freshReminders([m])] : d.reminders })), []);
-  const addReminder = useCallback((r: Omit<Reminder, "id" | "done">) => up((d) => ({ ...d, reminders: [...d.reminders, { ...r, id: "r-" + Date.now(), done: false }] })), []);
+  // Browser notifications for due reminders while the web app is open (the extension does this everywhere else)
+  useEffect(() => {
+    const t = setInterval(async () => {
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      try { const r = await fetch("/api/reminders/due", { method: "POST" }); const { due } = await r.json(); due.forEach((x: Reminder) => new Notification("🌰 Acorn reminder", { body: x.title })); if (due.length) refresh(); } catch {}
+    }, 30000); return () => clearInterval(t);
+  }, [refresh]);
+
   const pushAcorn = useCallback((text: string, extra: Partial<ChatMsg> = {}) => setChat((c) => [...c, { id: "a" + Date.now() + Math.random(), role: "acorn", text, ...extra }]), []);
-
-  const applyEffects = useCallback((effects: Effect[] = []) => {
-    for (const e of effects) {
-      if (e.type === "addReminder") addReminder({ title: e.title, due: e.due, memoryId: e.memoryId });
-      else if (e.type === "addMemory") addMemory(e.memory);
-      else if (e.type === "navigate") router.push(e.href);
-    }
-  }, [addMemory, addReminder, router]);
 
   const send = useCallback(async (text: string, opts?: { confidence?: number }): Promise<Reply | null> => {
     const t = text.trim(); if (!t) return null;
     if (t.startsWith("__nav:")) { router.push(t.slice(6)); return null; }
-    setChat((c) => [...c, { id: "u" + Date.now(), role: "user", text: t }]);
-    setBusy(true);
-    await new Promise((r) => setTimeout(r, 450)); // visible processing state
+    setChat((c) => [...c, { id: "u" + Date.now(), role: "user", text: t }]); setBusy(true);
     try {
       if ((opts?.confidence ?? 1) < 0.6 && !ctxRef.current.pending) {
         ctxRef.current = { ...ctxRef.current, pending: { type: "confirmHeard", text: t } };
         const r: Reply = { text: `I’m not sure I heard that right. Did you say “${t}”? Say yes, repeat it, or edit the text below.`, say: `Did you say ${t}?`, ctx: ctxRef.current, follow: [["Yes, that’s right", "yes"]], listenAfter: true };
         pushAcorn(r.text, { follow: r.follow }); return r;
       }
-      const d = dataRef.current;
-      let reply = respond(t, ctxRef.current, { memories: d.memories, reminders: d.reminders });
-      ctxRef.current = reply.ctx;
-      // Optional LLM phrasing, strictly grounded in retrieved memories (server route holds the API key)
-      if (llm && reply.cards?.length) {
-        try {
-          const ms = reply.cards.map((id) => d.memories.find((m) => m.id === id)).filter(Boolean) as Memory[];
-          const r = await fetch("/api/assistant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: t, lang: d.settings.lang, memories: ms.map((m) => ({ title: m.title, source: m.source, savedAt: m.savedAt, deadline: m.deadline, content: m.content.slice(0, 1200) })), draft: reply.text }) });
-          const j = await r.json(); if (j.text) reply = { ...reply, text: j.text, say: j.text };
-        } catch { /* keep local answer */ }
-      }
-      pushAcorn(reply.text, { cards: reply.cards, follow: reply.follow, sources: reply.sources });
-      applyEffects(reply.effects);
-      return reply;
-    } catch (e) {
-      console.error(e); pushAcorn("Sorry — something went wrong on my side. Please try again.", { error: true }); return null;
-    } finally { setBusy(false); }
-  }, [applyEffects, llm, pushAcorn, router]);
+      const res = await fetch("/api/ask", j("POST", { text: t, ctx: ctxRef.current }));
+      if (!res.ok) throw new Error("ask failed");
+      const { reply, navigate }: { reply: Reply; navigate: string[] } = await res.json();
+      ctxRef.current = reply.ctx; pushAcorn(reply.text, { cards: reply.cards, follow: reply.follow, sources: reply.sources });
+      refresh(); navigate.forEach((h) => router.push(h)); return reply;
+    } catch (e) { console.error(e); pushAcorn("I couldn’t reach the Acorn server. Check that it’s running, then try again.", { error: true }); return null; }
+    finally { setBusy(false); }
+  }, [pushAcorn, refresh, router]);
 
   const value = useMemo<Store>(() => ({
-    ...data, hydrated, chat, busy, llm, addMemory, addReminder, pushAcorn, send,
-    updateMemory: (id, p) => up((d) => ({ ...d, memories: d.memories.map((m) => (m.id === id ? { ...m, ...p } : m)) })),
-    deleteMemory: (id) => up((d) => ({ ...d, memories: d.memories.filter((m) => m.id !== id), reminders: d.reminders.filter((r) => r.memoryId !== id) })),
-    patchReminder: (id, p) => up((d) => ({ ...d, reminders: d.reminders.map((r) => (r.id === id ? { ...r, ...p } : r)) })),
-    deleteReminder: (id) => up((d) => ({ ...d, reminders: d.reminders.filter((r) => r.id !== id) })),
-    setSettings: (p) => up((d) => ({ ...d, settings: { ...d.settings, ...p } })),
-    resetAll: () => { const m = seedMemories(); setData({ memories: m, reminders: freshReminders(m), settings: DEFAULT_SETTINGS }); setChat([]); ctxRef.current = {}; },
-    clearMemories: () => up((d) => ({ ...d, memories: [], reminders: [] })),
+    ...data, hydrated, offline, chat, busy, refresh, send, pushAcorn,
+    addMemoryRaw: async (p) => { const r = await fetch("/api/memories", j("POST", p)); if (!r.ok) return null; const d = await r.json(); await refresh(); return d.memory; },
+    updateMemory: (id, p) => { setData((d) => ({ ...d, memories: d.memories.map((m) => (m.id === id ? { ...m, ...p } : m)) })); fetch(`/api/memories/${id}`, j("PATCH", p)); },
+    deleteMemory: (id) => { setData((d) => ({ ...d, memories: d.memories.filter((m) => m.id !== id) })); fetch(`/api/memories/${id}`, j("DELETE")).then(refresh); },
+    addReminder: (r) => { fetch("/api/reminders", j("POST", r)).then(refresh); },
+    patchReminder: (id, p) => { setData((d) => ({ ...d, reminders: d.reminders.map((r) => (r.id === id ? { ...r, ...p } : r)) })); fetch(`/api/reminders/${id}`, j("PATCH", p)); },
+    deleteReminder: (id) => { setData((d) => ({ ...d, reminders: d.reminders.filter((r) => r.id !== id) })); fetch(`/api/reminders/${id}`, j("DELETE")); },
+    setSettings: (p) => { setData((d) => ({ ...d, settings: { ...d.settings, ...p } })); fetch("/api/settings", j("PUT", p)); },
+    clearAll: () => { fetch("/api/state", j("DELETE")).then(refresh); setChat([]); ctxRef.current = {}; },
     clearChat: () => { setChat([]); ctxRef.current = {}; },
-  }), [data, hydrated, chat, busy, llm, addMemory, addReminder, pushAcorn, send]);
+  }), [data, hydrated, offline, chat, busy, refresh, send, pushAcorn]);
   return <Ctx_.Provider value={value}>{children}</Ctx_.Provider>;
 }

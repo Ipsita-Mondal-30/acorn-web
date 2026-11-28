@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Acorn — voice memory",
+  "version": "0.1.0",
+  "description": "Press a shortcut on any page, speak to Acorn: save this post, find what you saved, get deadline reminders.",
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "permissions": ["activeTab", "scripting", "storage", "alarms", "notifications", "contextMenus"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "Talk to Acorn (Option+Shift+A)" },
+  "commands": {
+    "toggle-acorn": {
+      "suggested_key": { "default": "Alt+Shift+A", "mac": "Alt+Shift+A" },
+      "description": "Talk to Acorn (save this page / ask what you saved)"
+    }
+  }
+}

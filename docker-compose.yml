@@ -4,7 +4,15 @@ services:
     ports:
       - "${ACORN_PORT:-3737}:3100"
     environment:
-      # All optional — the app runs fully without any of them.
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # All optional — `docker compose up` works with none of them set.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}      # Whisper speech-to-text (recommended)
+      WHISPER_MODEL: ${WHISPER_MODEL:-whisper-1}
+      WHISPER_URL: ${WHISPER_URL:-}            # or any OpenAI-compatible Whisper server
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # optional LLM phrasing of answers
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      TZ: ${TZ:-Asia/Kolkata}                  # used for "9 am the day before" reminders
+    volumes:
+      - acorn-data:/data
     restart: unless-stopped
+volumes:
+  acorn-data:

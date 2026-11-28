@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 
 export default function Settings() {
-  const { settings, setSettings, resetAll, clearMemories, memories, llm } = useStore();
+  const { settings, setSettings, clearAll, memories, health } = useStore();
   const [perm, setPerm] = useState("unknown");
   useEffect(() => { navigator.permissions?.query({ name: "microphone" as PermissionName }).then((p) => { setPerm(p.state); p.onchange = () => setPerm(p.state); }).catch(() => setPerm("unknown")); }, []);
   async function askMic() { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); setPerm("granted"); } catch { setPerm("denied"); } }
@@ -23,8 +23,8 @@ export default function Settings() {
         {perm === "denied" && <p className="text-sm text-orange-700">Blocked. Click the lock icon in the address bar and allow the microphone, then reload.</p>}
         <button className="btn btn-sec self-start" onClick={askMic}>Request microphone access</button></section>
       <section className="card flex flex-col gap-2"><h2 className="font-bold">Privacy & data</h2>
-        <p className="text-sm text-bark/70">{memories.length} memories are stored only in this browser (localStorage). Nothing is uploaded unless an LLM key is configured on the server, in which case the few memories relevant to a question are sent to that provider to phrase the answer. LLM: <b>{llm ? "enabled" : "off"}</b>. Speech recognition is done by your browser’s speech service.</p>
-        <div className="flex flex-wrap gap-2"><button className="btn btn-sec" onClick={() => { if (confirm("Delete ALL memories and reminders from this browser?")) clearMemories(); }}>Delete all my memories</button><button className="btn btn-sec" onClick={() => { if (confirm("Reset to the sample data?")) resetAll(); }}>Reset to sample data</button></div></section>
+        <p className="text-sm text-bark/70">{memories.length} memories are stored on your Acorn server (the Docker volume), not in any cloud. Voice recordings are sent for transcription to the Whisper provider you configured (OpenAI by default) and are not stored by Acorn. Whisper: <b>{health.whisper ? "on" : "off (browser speech used)"}</b> · LLM: <b>{health.llm ? "on — relevant memories are sent to the provider to phrase answers" : "off"}</b>.</p>
+        <div className="flex flex-wrap gap-2"><button className="btn btn-sec" onClick={() => { if (confirm("Delete ALL memories and reminders from this browser?")) clearAll(); }}>Delete all my memories</button><button className="btn btn-sec" onClick={() => Notification.requestPermission()}>🔔 Enable reminder notifications</button></div></section>
     </div>
   );
 }

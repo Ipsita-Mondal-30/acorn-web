@@ -1,11 +1,9 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { useStore } from "@/lib/store";
-import { buildMemory } from "@/lib/extract";
-import { ContentType } from "@/lib/types";
 
 export default function AddMemory({ onDone }: { onDone?: () => void }) {
-  const { addMemory } = useStore();
+  const { addMemoryRaw } = useStore();
   const [title, setTitle] = useState(""); const [content, setContent] = useState(""); const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null); const [msg, setMsg] = useState<string | null>(null); const [err, setErr] = useState<string | null>(null);
 
@@ -14,13 +12,13 @@ export default function AddMemory({ onDone }: { onDone?: () => void }) {
     if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
     if (/^text\//.test(f.type) || /\.(md|txt)$/i.test(f.name)) setContent(await f.text());
   }
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault(); setErr(null);
     if (url && !/^https?:\/\/\S+$/i.test(url.trim())) return setErr("That link doesn’t look valid — it should start with http:// or https://");
     if (!content.trim() && !url.trim() && !file) return setErr("Add a note, a link, or a file first.");
-    const type: ContentType | undefined = file ? (file.type.startsWith("image/") ? "image" : file.type === "application/pdf" ? "pdf" : "text") : undefined;
-    const m = buildMemory({ title, content: content || (file ? `File: ${file.name}` : url), url: url.trim() || undefined, type, source: file ? (type === "pdf" ? "PDF" : type === "image" ? "Screenshot" : "Note") : undefined });
-    addMemory(m); setMsg(`Saved “${m.title}”${m.deadline ? ` · deadline detected: ${new Date(m.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : ""}`);
+    const m = await addMemoryRaw({ title, content: content || (file ? `File: ${file.name}` : url), url: url.trim() || undefined });
+    if (!m) return setErr("Couldn’t save — is the Acorn server running?");
+    setMsg(`Saved “${m.title}”${m.deadline ? ` · deadline detected: ${new Date(m.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "long" })} (reminders created)` : ""}`);
     setTitle(""); setContent(""); setUrl(""); setFile(null); onDone?.();
   }
   return (

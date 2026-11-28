@@ -19,6 +19,7 @@ export interface Memory {
   status?: "saved" | "applied";
 }
 
-export interface Reminder { id: string; title: string; due: number; done: boolean; memoryId?: string; auto?: boolean }
+export interface Reminder { id: string; title: string; due: number; done: boolean; memoryId?: string; auto?: boolean; notified?: boolean }
 export interface Settings { lang: "en-IN" | "hi-IN"; speak: boolean; rate: number; autoListen: boolean }
 export interface ChatMsg { id: string; role: "user" | "acorn"; text: string; cards?: string[]; follow?: [string, string][]; sources?: string[]; error?: boolean }
+export interface PageCtx { url: string; title: string; text?: string; selection?: string; timestamp?: number }

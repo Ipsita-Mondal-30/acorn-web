@@ -6,10 +6,9 @@ import MemoryCard from "./MemoryCard";
 
 let greeted = false;
 const GREETING = "Hey! I’m Acorn. What would you like to remember today?";
-const TRY = ["Find the internship I saved last week", "Find all my system design resources", "Explain the REST API article", "Maine jo React ka reel save kiya tha, woh dikhao", "Mujhe kal ke interview ke liye system design revise karna hai", "Quiz me on JavaScript", "Save a note: Google STEP form closes 15 December", "Remind me to revise SQL tomorrow at 7 pm"];
 
 export default function Assistant({ full }: { full?: boolean }) {
-  const { chat, busy, send, settings, memories, pushAcorn, clearChat, hydrated } = useStore();
+  const { chat, busy, send, settings, memories, pushAcorn, clearChat, hydrated, health, offline } = useStore();
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<() => void>(() => {});
@@ -18,13 +17,13 @@ export default function Assistant({ full }: { full?: boolean }) {
     if (r) { await voice.speak(r.say ?? r.text); if (r.listenAfter || settings.autoListen) startRef.current(); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [send, settings.autoListen]);
-  const voice = useVoice({ lang: settings.lang, speak: settings.speak, rate: settings.rate, onFinal: (t, c) => handle(t, c) });
+  const voice = useVoice({ lang: settings.lang, speak: settings.speak, rate: settings.rate, whisper: health.whisper, onFinal: (t, c) => handle(t, c) });
   startRef.current = voice.start;
   useEffect(() => { if (voice.interim) setText(voice.interim); }, [voice.interim]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [chat, busy]);
 
-  const state = voice.listening ? "listening" : busy ? "processing" : voice.speaking ? "speaking" : voice.error ? "error" : "idle";
-  const label = { idle: "Tap the mic and speak", listening: "Listening…", processing: "Thinking…", speaking: "Speaking… (tap to stop)", error: "Something went wrong" }[state];
+  const state = voice.listening ? "listening" : busy || voice.transcribing ? "processing" : voice.speaking ? "speaking" : voice.error ? "error" : "idle";
+  const label = { idle: "Tap the mic and speak", listening: "Listening…", processing: voice.transcribing ? "Transcribing with Whisper…" : "Thinking…", speaking: "Speaking… (tap to stop)", error: "Something went wrong" }[state];
 
   async function onOrb() {
     if (voice.listening) return voice.stop();
@@ -50,16 +49,13 @@ export default function Assistant({ full }: { full?: boolean }) {
       <div className="font-bold" aria-live="polite">{label}</div>
       {voice.noisy && <div className="text-sm font-semibold text-orange-700">It’s noisy around you — move closer to the mic or speak a little slower.</div>}
       {voice.error && <div role="alert" className="flex max-w-xl flex-wrap items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-900">{voice.error}<button className="btn btn-sec !py-1" onClick={() => { voice.setError(null); voice.start(); }}>Try again</button></div>}
+      {offline && <div role="alert" className="max-w-xl rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-sm text-orange-900">Can’t reach the Acorn server.</div>}
       {!voice.supported && <div className="max-w-xl rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900">Voice input isn’t available in this browser (use Chrome or Edge). Typing and the example prompts below work everywhere.</div>}
       <form onSubmit={submit} className="flex w-full max-w-xl gap-2">
         <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Your words appear here — edit if I misheard, then Send" aria-label="Transcription (editable)" />
         <button className="btn" disabled={busy}>Send</button>
       </form>
-      {chat.length === 0 && hydrated && (
-        <div className="flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Try these">
-          {TRY.map((t) => <button key={t} className="chip" disabled={busy} onClick={() => handle(t)}>{t}</button>)}
-        </div>
-      )}
+      {chat.length === 0 && hydrated && <p className="max-w-xl text-center text-sm text-bark/60">{memories.length === 0 ? "Your memory is empty. Save something with the Acorn browser extension (say “save this post” on LinkedIn, YouTube or Instagram), or type “save a note: …” here." : "Try: “did I save any internships?”, “anything I need to remember today?”, “quiz me on SQL”."}</p>}
       {(full || chat.length > 0) && (
         <div className="mt-2 flex w-full max-w-3xl flex-col gap-3" aria-live="polite">
           {chat.map((m) => (

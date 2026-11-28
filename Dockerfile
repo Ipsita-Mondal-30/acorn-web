@@ -11,7 +11,8 @@ RUN npm run build
 
 FROM node:20-alpine AS run
 WORKDIR /app
-ENV NODE_ENV=production PORT=3100 HOSTNAME=0.0.0.0
+RUN apk add --no-cache tzdata && mkdir -p /data
+ENV NODE_ENV=production PORT=3100 HOSTNAME=0.0.0.0 DATA_DIR=/data TZ=Asia/Kolkata
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static

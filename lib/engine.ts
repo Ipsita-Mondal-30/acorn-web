@@ -1,6 +1,6 @@
-import { Memory, Reminder } from "./types";
+import { Memory, Reminder, PageCtx } from "./types";
 import { TOPICS, SOURCES, detectTopics } from "./topics";
-import { buildMemory } from "./extract";
+import { buildMemory, guessSource } from "./extract";
 
 /* ---------- context & reply types ---------- */
 export type Pending =
@@ -14,7 +14,7 @@ export type Effect =
   | { type: "addMemory"; memory: Memory }
   | { type: "navigate"; href: string };
 export interface Reply { text: string; say?: string; cards?: string[]; follow?: [string, string][]; sources?: string[]; ctx: Ctx; effects?: Effect[]; listenAfter?: boolean }
-export interface World { memories: Memory[]; reminders: Reminder[]; now?: number }
+export interface World { memories: Memory[]; reminders: Reminder[]; now?: number; page?: PageCtx }
 
 /* ---------- language helpers ---------- */
 export const isHinglish = (q: string) =>
@@ -112,6 +112,43 @@ export function respond(input: string, ctx: Ctx, w: World): Reply {
 
   /* greeting */
   if (/^(hi|hello|hey)?[\s,]*(acorn)?[\s,!.]*$/i.test(q)) return { text: "Hey! I’m Acorn. What would you like to remember today?", ctx: keep, listenAfter: true };
+
+  /* save the page the user is looking at (extension supplies page context) */
+  const saveThis = /\b(save|remember|bookmark|add|store)\b.*\b(this|post|page|video|reel|article|job|question|link|tweet)\b/i.test(l) || /\b(isko|ise|ye|yeh)\b.*\b(save|yaad|rakh)/i.test(l);
+  if (saveThis && !/\b(find|search|dikhao|show|did i|kya)\b/i.test(l) && !/save (a )?(note|link)\b/i.test(l)) {
+    const pg = w.page;
+    if (!pg?.url) return { text: R(hi, "I can only save what you’re looking at from the Acorn browser extension. Here, say “save a note: …” or paste the text.", "Main page tabhi save kar sakti hoon jab Acorn extension se bulao. Yahan “save a note: …” bolein."), ctx: keep };
+    const dup = w.memories.find((m) => m.url && m.url === pg.url);
+    if (dup) return { text: R(hi, `You already saved this on ${fmt(dup.savedAt)}: “${dup.title}”.`, `Yeh aap ${fmt(dup.savedAt)} ko pehle hi save kar chuke hain: “${dup.title}”.`), cards: [dup.id], sources: [cite(dup)], ctx: { ...keep, focusId: dup.id } };
+    const src = guessSource(pg.url, "Web");
+    let url = pg.url; if (src === "YouTube" && pg.timestamp && pg.timestamp > 5) url = pg.url.replace(/[&?]t=\d+s?/, "") + (pg.url.includes("?") ? "&" : "?") + "t=" + Math.floor(pg.timestamp);
+    const body = (pg.selection?.trim() || pg.text || "").trim();
+    const m = buildMemory({ title: pg.title, content: body || pg.title, url, source: src }, now);
+    const dl = m.deadline ? daysUntil(m.deadline, now) : null;
+    const extra = dl != null && dl >= 0 ? R(hi, ` I found a deadline: ${fmtLong(m.deadline!)} — ${inTxt(dl)}. ${dl <= 2 ? "I’ll remind you right away and again before it closes." : "I’ll remind you the day before."}`, ` Deadline mili: ${fmtLong(m.deadline!)} — ${inTxt(dl)}. ${dl <= 2 ? "Abhi aur deadline se pehle phir yaad dilaungi." : "Ek din pehle yaad dilaungi."}`) : R(hi, " I didn’t see a deadline in it.", " Isme koi deadline nahi dikhi.");
+    return { text: R(hi, `Saved “${m.title}” from ${src}.${extra}`, `“${m.title}” ${src} se save ho gaya.${extra}`), ctx: { ...keep, focusId: m.id }, cards: [m.id], sources: [cite(m)], effects: [{ type: "addMemory", memory: m }], follow: [["Remind me tomorrow", "remind me tomorrow"], ["Summarise", "summarise"]] };
+  }
+
+  /* “did I save anything for this?” — search with the current page as the query */
+  if (/\b(this|these|relevant|related|iske|isse|is question|current)\b/i.test(l) && /\b(save|saved|saving|kuch|koi|any|anything|did i|have i|do i have)\b/i.test(l) && !/\b(deadline|remind)\b/i.test(l)) {
+    const pg = w.page;
+    if (!pg) return { text: R(hi, "I can’t see what you’re looking at here. Use the Acorn extension on the page, or tell me the topic.", "Yahan mujhe page nahi dikh raha. Extension use karein ya topic batayein."), ctx: keep, listenAfter: true };
+    const q2 = `${pg.title} ${(pg.selection || "").slice(0, 300)} ${(pg.text || "").slice(0, 400)}`;
+    const found = search(q2, w.memories.filter((m) => m.url !== pg.url), now).slice(0, 4);
+    if (!found.length) return { text: R(hi, `I don’t have anything saved that relates to “${pg.title}”. Want me to save this page?`, `“${pg.title}” se related kuch saved nahi hai. Yeh page save kar dun?`), ctx: keep, follow: [["Save this page", "save this page"]] };
+    return { text: R(hi, `Yes — ${found.length} saved item${found.length > 1 ? "s" : ""} relate to this: “${found[0].title}” (${found[0].source}), saved ${agoTxt(daysAgo(found[0].savedAt, now))}. ${found[0].points[0] ?? ""}`, `Haan — ${found.length} saved items is se related hain: “${found[0].title}” (${found[0].source}). ${found[0].points[0] ?? ""}`), cards: idsOf(found), sources: found.map(cite), ctx: { ...keep, focusId: found[0].id }, follow: [["Summarise", "summarise"], ["Quiz me", "quiz me"]] };
+  }
+
+  /* “anything I need to remember today?” */
+  if (/(remember|today|aaj|due|pending|need)/i.test(l) && /(anything|something|kuch|what|kya|did i save|need to|zaroori)/i.test(l) && /(today|aaj|tomorrow|kal)/i.test(l) && !/remind me/i.test(l)) {
+    const day = /tomorrow|kal/i.test(l) ? 1 : 0; const t0 = startOfDay(now) + day * DAY, t1 = t0 + DAY;
+    const rs = w.reminders.filter((r) => !r.done && r.due >= (day ? t0 : 0) && r.due < t1).sort((a, b) => a.due - b.due);
+    const dls = w.memories.filter((m) => m.deadline && daysUntil(m.deadline, now) === day);
+    const name = day ? R(hi, "tomorrow", "kal") : R(hi, "today", "aaj");
+    if (!rs.length && !dls.length) return { text: R(hi, `Nothing saved is due ${name}. You’re clear.`, `${name} ke liye kuch pending nahi hai.`), ctx: keep };
+    const lines = [...dls.map((m) => `Deadline ${name}: ${m.title}`), ...rs.filter((r) => !dls.some((m) => m.id === r.memoryId)).map((r) => `${r.title} (${fmtDT(r.due)})`)];
+    return { text: R(hi, `For ${name}: ${lines.join("; ")}.`, `${name} ke liye: ${lines.join("; ")}.`), cards: idsOf(dls), sources: dls.map(cite), ctx: { ...keep, focusId: dls[0]?.id } };
+  }
 
   /* save a note / link by voice */
   const save = q.match(/^(?:please\s+)?(?:save|note|remember|add)\s+(?:this\s+)?(?:a\s+)?(?:note|link)?\s*(?:that|:|-)?\s*(.{6,})$/i) || q.match(/^(.{6,}?)\s+(?:save kar(?:o| lo)|note kar(?:o| lo)|yaad rakhna)$/i);

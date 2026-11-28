@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <StoreProvider>
         <Nav />
         <main className="mx-auto max-w-5xl px-4 pb-20 pt-5">{children}</main>
-        <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-bark/60">Your memories are stored in this browser only (localStorage) in this build. Speech uses your browser’s built-in voice APIs.</footer>
+        <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-bark/60">Your memories live on your own Acorn server (Docker volume). Speech-to-text uses Whisper when configured, otherwise your browser’s speech engine.</footer>
       </StoreProvider>
     </body></html>
   );
