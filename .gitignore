@@ -1,4 +1,8 @@
 node_modules
 .next
-.env*.local
+.env
+.env.*
+!.env.example
+.data
+tsconfig.tsbuildinfo
 config.bat
