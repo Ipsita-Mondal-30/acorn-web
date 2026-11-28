@@ -23,7 +23,7 @@ export default function Assistant({ full }: { full?: boolean }) {
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [chat, busy]);
 
   const state = voice.listening ? "listening" : busy || voice.transcribing ? "processing" : voice.speaking ? "speaking" : voice.error ? "error" : "idle";
-  const label = { idle: "Tap the mic and speak", listening: "Listening…", processing: voice.transcribing ? "Transcribing with Whisper…" : "Thinking…", speaking: "Speaking… (tap to stop)", error: "Something went wrong" }[state];
+  const label = { idle: "Tap the mic and speak", listening: "Listening…", processing: voice.transcribing ? "Transcribing…" : "Thinking…", speaking: "Speaking… (tap to stop)", error: "Something went wrong" }[state];
 
   async function onOrb() {
     if (voice.listening) return voice.stop();

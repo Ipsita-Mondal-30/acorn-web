@@ -95,7 +95,7 @@
     rec.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop()); ac.close().catch(() => {}); recorder = null;
       if (!heard) return status("Ready", "I didn’t hear anything — tap the mic to try again.");
-      status("Transcribing…", "Whisper", "busy");
+      status("Transcribing…", "", "busy");
       const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }); const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
       const r = await send({ type: "transcribe", b64, mime: blob.type });
       if (!r.ok) { add("err", r.error || "Transcription failed."); return status("Error"); }
@@ -105,9 +105,9 @@
     recorder = { stop: finish }; rec.start(); status("Listening…", "Speak naturally — I stop when you pause.", "rec");
   }
   function recognizeBrowser() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { add("err", "No Whisper key on the server and this browser has no speech recognition. Type instead."); return status("Ready"); }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { add("err", "This browser has no speech recognition. Type instead."); return status("Ready"); }
     const r = new SR(); r.lang = "en-IN"; r.interimResults = true; let fin = ""; sr = r;
-    r.onstart = () => status("Listening…", "Browser speech recognition (no Whisper key configured)", "rec");
+    r.onstart = () => status("Listening…", "Browser speech recognition", "rec");
     r.onresult = (e) => { let t = ""; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else t += e.results[i][0].transcript; } inp.value = (fin + t).trim(); };
     r.onerror = (e) => { add("err", e.error === "not-allowed" ? "Microphone blocked on this site." : "Speech error: " + e.error); };
     r.onend = () => { sr = null; if (fin.trim()) ask(fin); else status("Ready", "I didn’t catch that — tap the mic to try again."); };

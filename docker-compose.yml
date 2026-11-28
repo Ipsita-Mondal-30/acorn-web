@@ -5,10 +5,9 @@ services:
       - "${ACORN_PORT:-3737}:3100"
     environment:
       # All optional — `docker compose up` works with none of them set.
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}      # Whisper speech-to-text (recommended)
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # Claude: grounded answers (recommended)
+      WHISPER_URL: ${WHISPER_URL:-}            # optional self-hosted Whisper (no key needed)
       WHISPER_MODEL: ${WHISPER_MODEL:-whisper-1}
-      WHISPER_URL: ${WHISPER_URL:-}            # or any OpenAI-compatible Whisper server
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-} # optional LLM phrasing of answers
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
       TZ: ${TZ:-Asia/Kolkata}                  # used for "9 am the day before" reminders
     volumes:

@@ -29,4 +29,4 @@ export function addMemory(m: Memory): { memory: Memory; reminders: Reminder[] } 
 export function addReminder(r: Omit<Reminder, "id" | "done">): Reminder {
   const x = { ...r, id: rid(), done: false }; db().reminders.push(x); persist(); return x;
 }
-export const health = () => ({ whisper: !!(process.env.OPENAI_API_KEY || process.env.WHISPER_URL), llm: !!process.env.ANTHROPIC_API_KEY });
+export const health = () => ({ whisper: !!process.env.WHISPER_URL, llm: !!process.env.ANTHROPIC_API_KEY });
