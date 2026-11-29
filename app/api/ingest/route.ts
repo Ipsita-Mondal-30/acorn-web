@@ -19,6 +19,7 @@ export async function POST(req: Request) {
       results.push(await ingestText({ text: b.text, url: b.url, title: b.title }, "upload"));
     }
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }); }
+  if (results.length === 1 && results[0].error === "Nothing to save.") return NextResponse.json({ error: "Send a file, text or url." }, { status: 400 });
   if (!results.length) return NextResponse.json({ error: "Send a file, text or url." }, { status: 400 });
   return NextResponse.json({ results });
 }

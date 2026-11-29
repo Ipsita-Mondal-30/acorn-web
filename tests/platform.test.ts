@@ -58,6 +58,17 @@ const last = () => sent[sent.length - 1]?.text ?? "";
   check("empty ingest rejected", !(await ingestText({ text: "" }, "upload")).ok, 0);
   check("file ids can't traverse paths", readFile("../../etc/passwd") === null && readFile("..%2f..") === null, 0);
 
+  console.log("-- file validation & recall");
+  const { sniff } = await import("../lib/server/ingest"); const { respond } = await import("../lib/engine");
+  check("magic bytes: PNG/JPEG/PDF recognised, text and empty are not", sniff(PNG) === "image/png" && sniff(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0])) === "image/jpeg" && sniff(Buffer.from("%PDF-1.4 x")) === "application/pdf" && sniff(Buffer.from("hello world, not an image")) === null && sniff(Buffer.alloc(0)) === null, 0);
+  check("text pretending to be a PNG is rejected", !(await ingestFile(Buffer.from("not an image at all"), "image/png", "upload")).ok, 0);
+  check("empty file rejected", !(await ingestFile(Buffer.alloc(0), "image/png", "upload")).ok, 0);
+  const cook = { ...db().memories[0], id: "m-cook", title: "Cooking class on Saturday", content: "Weekend cooking class at the community hall", description: "Cooking class", topics: [], tags: [], deadline: null, kind: "event" as const };
+  const w = { memories: [cook], reminders: [] }; const ans = (q: string) => respond(q, {}, w).text;
+  check("recall: 'did I save anything about cooking?' finds the cooking class (title word + stemming)", /Cooking class/.test(ans("did I save anything about cooking?")), ans("did I save anything about cooking?"));
+  check("'this weekend' is a time word, not 'this page'", !/what you.re looking at/.test(ans("any event this weekend?")), ans("any event this weekend?"));
+  check("recall: unrelated topic is not guessed", /won.t guess|couldn.t find/i.test(ans("did I save something from Netflix?")), ans("did I save something from Netflix?"));
+
   console.log("-- scheduler");
   const base = Date.parse("2026-12-01T09:05:00+05:30");
   const mem = { ...db().memories[0] }; 

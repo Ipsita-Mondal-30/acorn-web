@@ -46,7 +46,9 @@ export function search(q: string, mems: Memory[], now = Date.now()): Memory[] {
       const hay = (m.title + " " + m.description + " " + m.content + " " + m.tags.join(" ") + " " + m.companies.join(" ")).toLowerCase();
       m.topics.forEach((t) => { if (topics.includes(t)) s += 5; });
       if (srcAsked.length) s += srcAsked.includes(m.source) ? 3 : -2;
-      toks.forEach((w) => { if (hay.includes(w)) s += 1; });
+      const title = m.title.toLowerCase();
+      // a word in the title is strong evidence (3); in the body weaker (1.5). Light stemming: cooking→cook, classes→class.
+      toks.forEach((w) => { const st = w.length > 5 ? w.replace(/(ing|ed|es|s)$/, "") : w; if (title.includes(st)) s += 3; else if (hay.includes(st)) s += 1.5; });
       const age = daysAgo(m.savedAt, now);
       if (lastWeek && age >= 5 && age <= 10) s += 1.5;
       if (yest && age <= 2) s += 1.5;
@@ -160,7 +162,7 @@ export function respond(input: string, ctx: Ctx, w: World): Reply {
   }
 
   /* “did I save anything for this?” — search with the current page as the query */
-  if (/\b(this|these|relevant|related|iske|isse|is question|current)\b/i.test(l) && /\b(save|saved|saving|kuch|koi|any|anything|did i|have i|do i have)\b/i.test(l) && !/\b(deadline|remind)\b/i.test(l)) {
+  if (/\b(this|these|relevant|related|iske|isse|is question|current)\b/i.test(l.replace(/\bthis (week(end)?|month|year|morning|afternoon|evening|night|mon|tue|wed|thu|fri|sat|sun)[a-z]*/g, "")) && /\b(save|saved|saving|kuch|koi|any|anything|did i|have i|do i have)\b/i.test(l) && !/\b(deadline|remind)\b/i.test(l)) {
     const pg = w.page;
     if (!pg) return { text: R(hi, "I can’t see what you’re looking at here. Use the Acorn extension on the page, or tell me the topic.", "Yahan mujhe page nahi dikh raha. Extension use karein ya topic batayein."), ctx: keep, listenAfter: true };
     const q2 = `${pg.title} ${(pg.selection || "").slice(0, 300)} ${(pg.text || "").slice(0, 400)}`;

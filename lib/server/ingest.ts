@@ -4,7 +4,7 @@ import { Memory, Kind, Source } from "../types";
 import { buildMemory } from "../extract";
 import { db, addMemory } from "./db";
 import { claude, parseJson, llmOn } from "./claude";
-import { saveFile, sha256 } from "./files";
+import { saveFile, sha256, deleteFile } from "./files";
 
 export interface IngestResult { ok: boolean; memory?: Memory; duplicate?: boolean; error?: string; note?: string }
 interface Extracted { title?: string; kind?: Kind; summary?: string; key_points?: string[]; deadline?: string | null; company?: string | null; source?: string; action?: string; full_text?: string }
@@ -40,9 +40,21 @@ function fromExtracted(x: Extracted, base: { url?: string; source: Source; via: 
   return m;
 }
 
-export async function ingestFile(buf: Buffer, mime: string, via: Memory["via"], filename = ""): Promise<IngestResult> {
+/** Real type from the file's first bytes — never trust the filename or the declared type. */
+export function sniff(b: Buffer): string | null {
+  if (b.length > 12 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length > 6 && b.subarray(0, 4).toString() === "GIF8") return "image/gif";
+  if (b.length > 12 && b.subarray(0, 4).toString() === "RIFF" && b.subarray(8, 12).toString() === "WEBP") return "image/webp";
+  if (b.length > 5 && b.subarray(0, 5).toString() === "%PDF-") return "application/pdf";
+  return null;
+}
+
+export async function ingestFile(buf: Buffer, declared: string, via: Memory["via"], filename = ""): Promise<IngestResult> {
+  if (!buf.length) return { ok: false, error: "That file is empty." };
+  const mime = sniff(buf);
+  if (!mime) return { ok: false, error: `That doesn't look like an image or PDF${declared ? ` (declared ${declared})` : ""}. Send a screenshot/photo (JPG, PNG, WebP, GIF) or a PDF.` };
   const isPdf = mime === "application/pdf";
-  if (!isPdf && !/^image\/(jpeg|png|webp|gif)$/.test(mime)) return { ok: false, error: `Unsupported file type (${mime || "unknown"}). Send a screenshot/photo (JPG, PNG, WebP) or a PDF.` };
   if (buf.length > 5 * 1024 * 1024) return { ok: false, error: "That file is over 5 MB. Send a smaller screenshot (the Acorn web page shrinks images automatically)." };
   const hash = sha256(buf);
   const dup = db().memories.find((m) => m.hash === hash);
@@ -58,9 +70,14 @@ export async function ingestFile(buf: Buffer, mime: string, via: Memory["via"], 
     const block = isPdf ? { type: "document", source: { type: "base64", media_type: mime, data: buf.toString("base64") } } : { type: "image", source: { type: "base64", media_type: mime, data: buf.toString("base64") } };
     const out = await claude([block, { type: "text", text: PROMPT(isPdf ? "a PDF document" : "a screenshot/photo from their phone or computer") }], { max: 1800 });
     const x = parseJson<Extracted>(out);
-    if (!x) throw new Error("Claude returned an unreadable answer");
+    if (!x) throw new Error("unreadable");
+    if (!x.full_text?.trim() && !x.key_points?.length && !x.deadline) { deleteFile(fileId); return { ok: false, error: "I couldn't find anything readable in that image, so I didn't save it." }; }
     return { ok: true, memory: addMemory(fromExtracted(x, base)).memory };
-  } catch (e) { return { ok: false, error: "Couldn't read this file: " + (e as Error).message }; }
+  } catch (e) {
+    deleteFile(fileId); // don't leave orphan files behind when nothing was saved
+    const msg = (e as Error).message; const code = msg.match(/Claude API (\d+)/)?.[1];
+    return { ok: false, error: code === "400" ? "Claude couldn't open that file — it may be corrupted or in an unusual format." : code === "401" || code === "403" ? "The ANTHROPIC_API_KEY was rejected. Check it in your .env." : code === "429" || code === "529" ? "Claude is busy or rate-limited right now. Try again in a minute." : /timeout|aborted/i.test(msg) ? "Reading took too long. Try again." : "Couldn't read this file. Try again." };
+  }
 }
 
 /* ---- links & pasted/forwarded text ---- */
