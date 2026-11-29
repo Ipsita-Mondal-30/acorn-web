@@ -1,5 +1,10 @@
 // Acorn service worker: hotkey, server calls, reminder notifications.
 const DEFAULT_SERVER = "http://localhost:3737";
+// Every call to the Acorn server goes through here so an optional access token (ACORN_TOKEN) is sent.
+async function sfetch(url, init = {}) {
+  const { token } = await chrome.storage.sync.get("token");
+  return fetch(url, token ? { ...init, headers: { ...(init.headers || {}), "x-acorn-token": token } } : init);
+}
 const server = async () => ((await chrome.storage.sync.get("server")).server || DEFAULT_SERVER).replace(/\/$/, "");
 
 async function toggle(tab) {
@@ -28,7 +33,7 @@ chrome.runtime.onStartup.addListener(() => chrome.alarms.create("poll", { period
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     const body = { title: tab?.title, content: info.selectionText || info.linkUrl || tab?.title || "", url: info.linkUrl || info.pageUrl };
-    const r = await fetch(`${await server()}/api/memories`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await sfetch(`${await server()}/api/memories`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || r.status);
     notify("Saved to Acorn", j.memory.title + (j.memory.deadline ? " — deadline found, reminders set" : ""));
@@ -39,7 +44,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name !== "poll") return;
   try {
-    const r = await fetch(`${await server()}/api/reminders/due`, { method: "POST" });
+    const r = await sfetch(`${await server()}/api/reminders/due`, { method: "POST" });
     const { due } = await r.json();
     due.forEach((x) => notify("🌰 Acorn reminder", x.title));
   } catch (_) { /* server offline: try again next minute */ }
@@ -50,14 +55,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     const base = await server();
     try {
-      if (msg.type === "transcribe") {
+      if (msg.type === "snap") {
+        try { sendResponse({ ok: true, shot: await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: "jpeg", quality: 60 }) }); }
+        catch (e) { sendResponse({ ok: false, error: String(e.message || e) }); }
+      } else if (msg.type === "transcribe") {
         const bin = Uint8Array.from(atob(msg.b64), (c) => c.charCodeAt(0));
         const fd = new FormData(); fd.append("audio", new Blob([bin], { type: msg.mime || "audio/webm" }), "audio.webm");
-        const r = await fetch(`${base}/api/transcribe`, { method: "POST", body: fd });
+        const r = await sfetch(`${base}/api/transcribe`, { method: "POST", body: fd });
         sendResponse({ ok: r.ok, status: r.status, ...(await r.json()) });
-      } else if (msg.type === "health") { const r = await fetch(`${base}/api/health`); sendResponse({ ok: r.ok, ...(await r.json()) }); }
+      } else if (msg.type === "health") { const r = await sfetch(`${base}/api/health`); sendResponse({ ok: r.ok, ...(await r.json()) }); }
       else if (msg.type === "ask") {
-        const r = await fetch(`${base}/api/ask`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: msg.text, ctx: msg.ctx, page: msg.page }) });
+        const r = await sfetch(`${base}/api/ask`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: msg.text, ctx: msg.ctx, page: msg.page, screenshot: msg.screenshot }) });
         sendResponse({ ok: r.ok, ...(await r.json()) });
       } else if (msg.type === "openTab") { chrome.tabs.create({ url: msg.url.startsWith("http") ? msg.url : base + msg.url }); sendResponse({ ok: true }); }
       else if (msg.type === "notify") { notify(msg.title, msg.message); sendResponse({ ok: true }); }

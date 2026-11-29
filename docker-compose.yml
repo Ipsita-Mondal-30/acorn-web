@@ -9,6 +9,9 @@ services:
       WHISPER_URL: ${WHISPER_URL:-}            # optional self-hosted Whisper (no key needed)
       WHISPER_MODEL: ${WHISPER_MODEL:-whisper-1}
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-} # optional: phone capture + push reminders
+      DIGEST_HOUR: ${DIGEST_HOUR:-9}           # local hour for the morning digest
+      ACORN_TOKEN: ${ACORN_TOKEN:-}            # optional: password-protect the web app/API
       TZ: ${TZ:-Asia/Kolkata}                  # used for "9 am the day before" reminders
     volumes:
       - acorn-data:/data

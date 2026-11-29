@@ -11,9 +11,11 @@ export default function MemoryCard({ m, compact }: { m: Memory; compact?: boolea
   const d = m.deadline ? days(m.deadline) : null;
   return (
     <Link href={`/library/${m.id}`} className={`flex flex-col gap-1.5 rounded-3xl p-4 text-[#1f1f1f] transition hover:-translate-y-1 hover:rotate-[-.5deg] ${tone[m.source] ?? "bg-sun"}`}>
-      <div className="flex items-center gap-2 text-xs font-bold"><span className="rounded-full bg-black/15 px-2 py-0.5">{icon[m.source]} {m.source}</span><span className="opacity-60">{new Date(m.savedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></div>
+      <div className="flex items-center gap-2 text-xs font-bold"><span className="rounded-full bg-black/15 px-2 py-0.5">{icon[m.source]} {m.source}</span>{m.kind && m.kind !== "other" && <span className="rounded-full border border-black/30 px-2 py-0.5">{m.kind}</span>}<span className="opacity-60">{new Date(m.savedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span></div>
+      {m.fileId && /\.(jpg|png|webp|gif)$/.test(m.fileId) && !compact && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/api/files/${m.fileId}`} alt="" loading="lazy" className="h-28 w-full rounded-2xl object-cover object-top" />}
       <h3 className="text-[15px] font-extrabold leading-snug">{m.title}</h3>
       {!compact && <p className="text-sm opacity-80">{m.description}</p>}
+      {!compact && m.action && <p className="text-sm font-bold">→ {m.action}</p>}
       <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
         {m.deadline && <span className={`rounded-full border-2 border-dashed border-[#1f1f1f] px-2 py-0.5 text-xs font-extrabold ${d! <= 3 ? "bg-[#ffb4a2]" : "bg-white/60"}`}>{dlText(m.deadline)}</span>}
         {m.status === "applied" && <span className="rounded-full bg-[#1f1f1f] px-2 py-0.5 text-xs font-bold text-white">Applied ✓</span>}

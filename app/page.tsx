@@ -4,6 +4,7 @@ import { useState } from "react";
 import Assistant from "@/components/Assistant";
 import MemoryCard from "@/components/MemoryCard";
 import AddMemory from "@/components/AddMemory";
+import DigestPanel from "@/components/DigestPanel";
 import { useStore } from "@/lib/store";
 
 export default function Home() {
@@ -21,10 +22,11 @@ export default function Home() {
         <p className="mx-auto mt-3 max-w-xl text-bark/70">Ask for anything you saved — in English, हिन्दी or Hinglish.</p>
         <div className="panel mt-6"><Assistant /></div>
       </section>
+      <DigestPanel />
       <section>
         <h2 className="mb-3 text-3xl sm:text-4xl">Jump <span className="sticker bg-mint text-[#1f1f1f]">straight</span> in</h2>
         <div className="grid gap-4 sm:grid-cols-4">
-          {[["/assistant", "🎙️", "Voice assistant", "Talk to your memory", "bg-sun"], ["/learn", "🎓", "Quiz me", "Revise saved notes", "bg-indigo2 !text-white"], ["/opportunities", "💼", `${upcoming} open deadlines`, "Internships & more", "bg-pinky"], ["/reminders", "⏰", `${pending} reminders`, "Never miss a date", "bg-mint"]].map(([h, i, l, d, c]) => (
+          {[["/inbox", "🖼️", "Inbox", "Drop screenshots & posts", "bg-sun"], ["/assistant", "🎙️", "Voice assistant", "Talk to your memory", "bg-pinky"], ["/learn", "🎓", "Quiz me", "Revise saved notes", "bg-indigo2 !text-white"], ["/opportunities", "💼", `${upcoming} open deadlines`, "Internships & more", "bg-mint"]].map(([h, i, l, d, c]) => (
             <Link key={h} href={h} className={`flex flex-col gap-1 rounded-3xl p-4 text-[#1f1f1f] transition hover:-translate-y-1 hover:rotate-1 ${c}`}><div className="text-5xl drop-shadow">{i}</div><b className="text-lg leading-tight">{l}</b><span className="text-sm opacity-80">{d}</span></Link>))}
         </div>
       </section>

@@ -14,7 +14,11 @@
       text = document.querySelector("#description-inner")?.innerText || meta("og:description");
       const v = document.querySelector("video"); if (v && isFinite(v.currentTime)) timestamp = v.currentTime;
     } else if (/linkedin\.com/.test(host)) {
-      text = document.querySelector(".jobs-description__content, .jobs-description, .feed-shared-update-v2__description, .update-components-text")?.innerText || main();
+      title = document.title.replace(/^\(\d+\)\s*/, "").replace(/\s*\|\s*LinkedIn$/, "") || title;
+      // LinkedIn changes class names often: anchor on the "About the job" heading, then fall back to known classes.
+      const h = [...document.querySelectorAll("h1,h2,h3,span,p,div")].find((e) => e.children.length === 0 && /^about the job$/i.test(e.textContent.trim()));
+      let c = h; while (c && c.parentElement && (c.innerText || "").length < 400) c = c.parentElement;
+      text = (h && c?.innerText) || document.querySelector(".jobs-description__content, .jobs-description, .feed-shared-update-v2__description, .update-components-text")?.innerText || main();
     } else if (/instagram\.com/.test(host)) text = meta("og:description") || main();
     else text = main();
     return { url: location.href, title: title.trim().slice(0, 300), text, selection, timestamp };
@@ -43,7 +47,7 @@
     <div class="row"><h1>A<b>C</b>ORN</h1><span class="sp"></span><button class="sec" id="x" aria-label="Close">✕</button></div>
     <div class="row" style="margin-top:8px"><button id="orb" aria-label="Talk">🎙️</button><div><div id="st">Ready</div><div id="hint"></div></div></div>
     <form id="f"><input id="in" placeholder="…or type: “save this post”"></form>
-    <div class="chips"><button class="sec" data-q="save this page">💾 Save this page</button><button class="sec" data-q="did I save anything related to this?">🔎 Related to this?</button><button class="sec" data-q="anything I need to remember today?">📅 Today</button></div>
+    <div class="chips"><button class="sec" data-q="save this page">💾 Save this page</button><button class="sec" data-q="take a screenshot and save this">📸 Screenshot &amp; save</button><button class="sec" data-q="did I save anything related to this?">🔎 Related to this?</button><button class="sec" data-q="anything I need to remember today?">📅 Today</button></div>
     <div id="log"></div>
   </div>`;
   document.documentElement.appendChild(host);
@@ -62,11 +66,20 @@
   /* ---------- ask the server ---------- */
   async function ask(text) {
     text = text.trim(); if (!text || busy) return; busy = true; inp.value = ""; add("u", text); status("Thinking…", "", "busy");
-    const r = await send({ type: "ask", text, ctx, page: getPage() });
+    // Capture the page (hide Acorn's own box for a moment so it isn't in the picture).
+    let screenshot, shotErr;
+    if (/save|remember|screenshot|yaad|rakh|capture/i.test(text) || (getPage().text || "").length < 300) {
+      const was = box.hidden; box.hidden = true; await new Promise((r) => setTimeout(r, 120));
+      const sn = await send({ type: "snap" }); box.hidden = was;
+      if (sn.ok) screenshot = sn.shot; else shotErr = sn.error;
+    }
+    const r = await send({ type: "ask", text, ctx, page: getPage(), screenshot });
     busy = false;
     if (!r.ok) { add("err", r.error || "Something went wrong."); status("Error", "Check that the Acorn server is running."); return; }
     const { reply, navigate = [], cardInfo = [] } = r; ctx = reply.ctx || {};
     const m = add("", reply.text);
+    if (screenshot) { const n = document.createElement("div"); n.className = "hint"; n.textContent = r.screenshotRead ? "📸 Screenshot captured and read" : "📸 Screenshot captured (no extra text found)"; m.appendChild(n); }
+    else if (shotErr) { const n = document.createElement("div"); n.className = "hint"; n.textContent = "Couldn’t take a screenshot: " + shotErr; m.appendChild(n); }
     cardInfo.forEach((c) => { const a = document.createElement("a"); a.className = "card"; a.textContent = `${c.title} · ${c.source}`; a.href = c.url || "#"; a.target = "_blank"; if (!c.url) a.onclick = (e) => { e.preventDefault(); send({ type: "openTab", url: "/library/" + c.id }); }; m.appendChild(a); });
     if (reply.follow?.length) { const ch = document.createElement("div"); ch.className = "chips"; reply.follow.forEach(([l, q]) => { const b = document.createElement("button"); b.className = "sec"; b.textContent = l; b.onclick = () => q.startsWith("__nav:") ? send({ type: "openTab", url: q.slice(6) }) : ask(q); ch.appendChild(b); }); m.appendChild(ch); }
     navigate.forEach((h) => send({ type: "openTab", url: h }));

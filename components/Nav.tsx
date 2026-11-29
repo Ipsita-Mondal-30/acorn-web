@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
 
-const items = [["/", "Home"], ["/assistant", "Assistant"], ["/library", "Library"], ["/learn", "Learn"], ["/opportunities", "Opportunities"], ["/reminders", "Reminders"], ["/settings", "Settings"]];
+const items = [["/", "Home"], ["/inbox", "Inbox"], ["/assistant", "Assistant"], ["/library", "Library"], ["/learn", "Learn"], ["/opportunities", "Opportunities"], ["/reminders", "Reminders"], ["/settings", "Settings"]];
 export default function Nav() {
   const p = usePathname(); const { health } = useStore();
   return (

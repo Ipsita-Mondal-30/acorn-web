@@ -19,6 +19,10 @@ export default function Detail() {
       <div className="card">
         <div className="text-xs font-bold text-acorn">{m.source} · {m.type} · saved {new Date(m.savedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</div>
         <h1 className="my-1 text-2xl font-extrabold">{m.title}</h1>
+        {m.kind && m.kind !== "other" && <span className="mr-2 rounded-full border border-bark/40 px-2 py-0.5 text-xs font-bold">{m.kind}</span>}{m.via && <span className="text-xs text-bark/60">via {m.via}</span>}
+        {m.action && <p className="mt-2 font-bold">→ {m.action}</p>}
+        {m.fileId && /\.(jpg|png|webp|gif)$/.test(m.fileId) && /* eslint-disable-next-line @next/next/no-img-element */ <img src={`/api/files/${m.fileId}`} alt="Original" className="my-3 max-h-[28rem] rounded-2xl border border-bark/20" />}
+        {m.fileId?.endsWith(".pdf") && <a className="my-2 block text-blue-700 underline" href={`/api/files/${m.fileId}`} target="_blank" rel="noreferrer">Open original PDF ↗</a>}
         <p className="text-bark/70">{m.description}</p>
         {m.url && <a className="mt-1 block break-all text-sm text-blue-700 underline" href={m.url} target="_blank" rel="noreferrer">Open original ↗</a>}
         <div className="mt-3 flex flex-wrap gap-2">{m.tags.map((t) => <span key={t} className="rounded-full bg-cream px-2 py-0.5 text-xs">#{t}</span>)}</div>

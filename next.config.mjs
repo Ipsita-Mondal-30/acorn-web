@@ -1,2 +1,2 @@
 /** @type {import('next').NextConfig} */
-export default { reactStrictMode: true, output: "standalone" };
+export default { reactStrictMode: true, output: "standalone", experimental: { instrumentationHook: true } };

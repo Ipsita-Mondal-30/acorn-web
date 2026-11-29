@@ -1,54 +1,74 @@
-# 🌰 Acorn — voice memory that follows you around the web
+# 🌰 Acorn — one inbox for everything you save, and it reminds you
 
-Press a shortcut on **any page** (LinkedIn, YouTube, Instagram, LeetCode…), say what you want, and Acorn remembers or recalls it. Speech-to-text via your **browser's speech engine** (optionally your own self-hosted Whisper), understanding by **Claude**. English, हिन्दी and Hinglish.
+You screenshot a slide. You save an Instagram reel. You like a LinkedIn job post. You forward something on WhatsApp.
+Then it's scattered across your gallery, your socials and your chats — and you forget it, even when it has a deadline.
 
-- *"Save this post"* on LinkedIn → saved with its text; if the post says **"2 days left"** / **"apply by 30 Nov"** / **"last date 15/12/2026"**, Acorn extracts the deadline and creates reminders: an immediate heads-up if it's ≤ 2 days away, plus 9 am the day before and the day of.
-- *"Save this"* on a YouTube video → saved with the **timestamp** you were at.
-- On a DSA problem: *"Did I save anything for this question?"* → searches your memory using the page you're on.
-- *"Anything I need to remember today?"* → due reminders and deadlines.
-- Reminders arrive as **desktop notifications** from the extension, wherever you are.
+**Acorn collects all of it into one place, reads it, pulls out the deadline and the next step, and then comes after *you*:** deadline reminders and a morning digest pushed to your phone, plus "you saved this 2 weeks ago and never looked again".
 
-No sample data: Acorn starts empty and only knows what you save.
+## How things get in
+| Where you are | How you capture | Needs |
+|---|---|---|
+| **Phone gallery / WhatsApp / anywhere** | Send or forward the screenshot, photo, PDF, link or text to your **Acorn Telegram bot** | `TELEGRAM_BOT_TOKEN` |
+| **Android** | Install Acorn as an app (Chrome → ⋮ → *Install*) → **Share → Acorn** from any app | — |
+| **iPhone** | An iOS Shortcut that POSTs to `/api/ingest` (see below) | — |
+| **Desktop web** | **Inbox** page: drag-drop or paste (⌘V) many screenshots/PDFs at once, or paste a link/text | — |
+| **Any website** | Chrome extension: press **Option+Shift+A**, say *"save this post"*. Works on LinkedIn, YouTube (saves the timestamp), Instagram, LeetCode… | extension |
+
+Reading screenshots and PDFs uses **Claude** (vision) → title, kind (job / scholarship / event / concept / question…), summary, deadline, company, and a single next action. Without an API key the file is still stored, but Acorn says plainly that it couldn't read it — it never makes up text.
+
+## How it brings things back
+- **Server-side clock** (works with every browser closed): pushes each reminder to Telegram on time. A deadline ≤ 2 days away gets an immediate heads-up, plus 9 am the day before and the day of.
+- **Morning digest** at `DIGEST_HOUR`: deadlines closing in (next 3 days), today's reminders, and up to two **forgotten** items — saved 7+ days ago, never revisited — each shown once.
+- **Ask in plain language** (typed, voice, or Telegram): *"anything due tomorrow?"*, *"did I save a question on binary search?"*, *"internship I saw last week"*. Answers come only from what you saved, with the source — or "I don't have that", never a guess.
+- **DSA concept linking**: on a concept page ask *"have I saved any question for this concept?"* — Acorn maps it to your saved LeetCode/GFG questions (14 pattern families), and tells you when you save a page that you already have practice questions for it.
+- Desktop notifications from the extension and the web app, a Today panel on the home page, and a Library with the original screenshot next to the extracted facts.
 
 ## Run (no extra steps)
 ```bash
 docker compose up --build
 ```
-Open **http://localhost:3737** (web app: library, opportunities, learning/quiz, reminders, settings). Data persists in the `acorn-data` Docker volume.
+Open **http://localhost:3737**. Data (memories + original files) lives in the `acorn-data` Docker volume. Everything below is optional; with no keys it still runs and stores/searches/reminds, it just can't read images.
 
-## Install the browser extension (Chrome / Edge / Brave)
-1. `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the `extension/` folder.
-2. Press **Option+Shift+A** (Alt+Shift+A on Windows/Linux) on any website. (Cmd+A / Cmd+S can't be used — the browser owns them for select-all / save. Change the key at `chrome://extensions/shortcuts`.)
-3. First use on a site: allow the microphone for that site.
-4. Right-click → **Save to Acorn** also works without speaking. On a busy feed (LinkedIn), **select the post text first** so Acorn saves that post rather than the page's first post.
+### Turn on the phone side (2 minutes)
+1. In Telegram, talk to **@BotFather** → `/newbot` → copy the token.
+2. Put `TELEGRAM_BOT_TOKEN=...` in `.env`, run `docker compose up -d`.
+3. Open **Settings** in Acorn: it shows `/start CODE`. Send that to your bot. Only that chat can use it.
+4. Send it a screenshot. You'll get back what it understood and the deadline. Reminders and the digest arrive there. (Long polling — no public URL or HTTPS needed.)
 
-## Environment variables / API keys (all optional)
-The only key Acorn uses is a **Claude (Anthropic) API key**. There is no OpenAI dependency.
+### Install the browser extension (Chrome / Edge / Brave)
+`chrome://extensions` → **Developer mode** → **Load unpacked** → select `extension/`. Press **Option+Shift+A** (Alt+Shift+A on Windows/Linux) on any site; allow the mic on first use. Change the key at `chrome://extensions/shortcuts`. On busy feeds, select the post text first. If you set `ACORN_TOKEN`, enter it in the extension's options.
 
-| Variable | Needed for | Notes |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | Claude-phrased answers | Server-side only. Without it, the built-in rule-based engine answers (still grounded in your saved items). With it, Claude rewrites answers strictly from the retrieved memories. |
-| `ANTHROPIC_MODEL` | model name | default `claude-sonnet-5-5` |
-| `WHISPER_URL` | self-hosted Whisper | Optional, **no key**: any OpenAI-compatible `/v1/audio/transcriptions` server you run yourself (e.g. faster-whisper-server). If unset, speech-to-text uses the browser's built-in recognition (Chrome/Edge). |
-| `WHISPER_MODEL` | Whisper model name | default `whisper-1` |
-| `ACORN_PORT` | host port | default `3737` |
-| `TZ` | reminder times | default `Asia/Kolkata` |
+### iPhone Shortcut
+Shortcuts → new shortcut → **Receive** images/URLs from the Share Sheet → **Get contents of URL**: `POST http://<your-server>:3737/api/ingest`, request body *Form*, field `file` = the image (or JSON `{"url": …}`), header `x-acorn-token` if you set one. Your phone must reach the server (same Wi-Fi, or a tunnel/VPS).
 
-> Claude has no speech-to-text API, so Claude cannot replace Whisper for transcription. Voice input therefore uses the browser's speech recognition by default.
+## Environment variables (all optional)
+| Variable | Purpose |
+|---|---|
+| `ANTHROPIC_API_KEY` | **Claude**: reads screenshots/PDFs, extracts deadlines, phrases answers. Server-side only. The only AI key used — no OpenAI. |
+| `ANTHROPIC_MODEL` | default `claude-sonnet-5-5` |
+| `TELEGRAM_BOT_TOKEN` | phone capture + push reminders + digest (from @BotFather) |
+| `DIGEST_HOUR` | morning digest hour, default `9` |
+| `ACORN_TOKEN` | password-protects the web app and API (cookie via `/login`, or `x-acorn-token` header). **Set this if you expose Acorn beyond your own machine.** |
+| `WHISPER_URL` / `WHISPER_MODEL` | optional self-hosted Whisper (OpenAI-compatible `/v1/audio/transcriptions`, no key). Default speech-to-text is the browser's. |
+| `ACORN_PORT` / `TZ` | host port (3737) / time zone for "9 am" reminders (Asia/Kolkata) |
 
-Set them in a `.env` file next to `docker-compose.yml` (see `.env.example`), e.g. `ANTHROPIC_API_KEY=sk-ant-... docker compose up --build`.
+Claude has no speech-to-text API, so voice input uses your browser's speech engine (or your own Whisper).
+
+## Develop / test
+```bash
+npm install && npm run dev      # http://localhost:3100
+npm test                        # DSA concept tests + capture/scheduler/Telegram tests
+```
+The Telegram tests run against a local fake of the Bot API (real Telegram isn't reachable from CI), and cover pairing security, photo/PDF/text capture, duplicates, the reminder clock, stale-reminder suppression and the digest/resurfacing rules.
 
 ## Architecture
-`extension/` (MV3: hotkey, overlay, recorder, notifications) → `Next.js API` (`/api/transcribe` optional self-hosted Whisper proxy, `/api/ask` intent engine, `/api/memories`, `/api/reminders`) → JSON store in `/data`. The web app uses the same API. Engine: `lib/engine.ts` (intents), `lib/extract.ts` (deadlines + reminder policy), `lib/quiz.ts`.
+`Telegram / Share sheet / Inbox page / extension` → `POST /api/ingest | /api/ask` → **ingest** (Claude vision/text → structured memory + reminders) → JSON store + files in `/data` → **scheduler** (`instrumentation.ts`, every minute) → Telegram push, digest, resurfacing. Engine: `lib/engine.ts`, concepts `lib/dsa.ts`, deadlines `lib/extract.ts`, ingest `lib/server/ingest.ts`, bot `lib/server/telegram.ts`.
 
 ## Honest status
-- **Verified by running:** the Docker build/start; saving a page via `/api/ask` with page context; relative-deadline extraction ("2 days left") and reminder creation; due-reminder delivery endpoint; "anything today?"; "related to this page" search; the optional Whisper route returns a clear 503 when unconfigured; type-check and build pass; extension JS passes syntax checks.
-- **NOT verified (needs your machine):** the extension in real Chrome (hotkey, overlay, mic capture, notifications), and voice input itself — no microphone was available during development. The Claude-phrased answers were also not run (no API key). Expect to fix small issues on first load.
-- **Hinglish voice input:** browser speech recognition handles one language at a time (the web app has an English/Hindi switch in Settings; the extension uses English). Accuracy on code-mixed speech is limited — you can edit the transcript in the web app.
-- **Scraping limits:** page text comes from the DOM (LinkedIn/Instagram change their markup often). Selecting text first is the most reliable.
-- **No login / single user.** Anyone who can reach port 3737 can read your memories — don't expose it publicly. A multi-user Supabase schema is in `supabase/migrations` but is not wired in.
-- **Semantic (vector) search** is not active; search is keyword/topic/source/time based. Image/PDF OCR is not implemented. Reminders are desktop notifications, not phone calls.
-- **Privacy:** Chrome/Edge send speech audio to their own speech service (or to your Whisper server if set); if `ANTHROPIC_API_KEY` is set, the few relevant memories are sent to Anthropic to phrase answers.
+- **Verified by running:** Docker build/start; uploading a real screenshot through `/api/ingest` with a live Claude key (title, kind, deadline, next action, reminders extracted correctly; same file again → detected as duplicate); the scheduler/digest/Telegram logic against a fake Bot API (28 + 21 automated checks); page extraction on real YouTube and LinkedIn pages.
+- **NOT verified:** talking to the *real* Telegram servers (needs your token); the Chrome extension's hotkey/overlay/mic on every site; the Android share target and iOS Shortcut on real phones; any real voice input. Expect small fixes on first run.
+- **Not built yet:** WhatsApp (its business API needs approval — forward to Telegram for now), reading Instagram/LinkedIn *saved* lists automatically (their terms and login walls prevent it; capture is per item), semantic/vector search (search is keyword + concept based), email/web-push reminders, multi-user accounts.
+- **Privacy:** data stays on your server. Screenshots/PDFs/posts you add, and the few memories relevant to a question, are sent to Anthropic when `ANTHROPIC_API_KEY` is set. Browser speech goes to Chrome/Edge's speech service. Single user; use `ACORN_TOKEN` if reachable by others.
 
 ## Wispr Flow
-A development tool only (not part of Acorn's runtime). Record your actual usage in `docs/WISPR_FLOW_LOG.md`.
+A development tool only; see `docs/WISPR_FLOW_LOG.md`.

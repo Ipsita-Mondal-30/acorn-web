@@ -1,6 +1,7 @@
 import { Memory, Reminder, PageCtx } from "./types";
 import { TOPICS, SOURCES, detectTopics } from "./topics";
 import { buildMemory, guessSource } from "./extract";
+import { CONCEPTS, detectConcepts, relatedByConcept } from "./dsa";
 
 /* ---------- context & reply types ---------- */
 export type Pending =
@@ -13,7 +14,7 @@ export type Effect =
   | { type: "addReminder"; title: string; due: number; memoryId?: string }
   | { type: "addMemory"; memory: Memory }
   | { type: "navigate"; href: string };
-export interface Reply { text: string; say?: string; cards?: string[]; follow?: [string, string][]; sources?: string[]; ctx: Ctx; effects?: Effect[]; listenAfter?: boolean }
+export interface Reply { text: string; say?: string; cards?: string[]; follow?: [string, string][]; sources?: string[]; ctx: Ctx; effects?: Effect[]; listenAfter?: boolean; exact?: boolean }
 export interface World { memories: Memory[]; reminders: Reminder[]; now?: number; page?: PageCtx }
 
 /* ---------- language helpers ---------- */
@@ -114,7 +115,7 @@ export function respond(input: string, ctx: Ctx, w: World): Reply {
   if (/^(hi|hello|hey)?[\s,]*(acorn)?[\s,!.]*$/i.test(q)) return { text: "Hey! I’m Acorn. What would you like to remember today?", ctx: keep, listenAfter: true };
 
   /* save the page the user is looking at (extension supplies page context) */
-  const saveThis = /\b(save|remember|bookmark|add|store)\b.*\b(this|post|page|video|reel|article|job|question|link|tweet)\b/i.test(l) || /\b(isko|ise|ye|yeh)\b.*\b(save|yaad|rakh)/i.test(l);
+  const saveThis = /\b(screen ?shots?|capture|snap)\b/i.test(l) || /\b(save|remember|bookmark|add|store)\b.*\b(this|post|page|video|reel|article|job|question|link|tweet)\b/i.test(l) || /\b(isko|ise|ye|yeh)\b.*\b(save|yaad|rakh)/i.test(l);
   if (saveThis && !/\b(find|search|dikhao|show|did i|kya)\b/i.test(l) && !/save (a )?(note|link)\b/i.test(l)) {
     const pg = w.page;
     if (!pg?.url) return { text: R(hi, "I can only save what you’re looking at from the Acorn browser extension. Here, say “save a note: …” or paste the text.", "Main page tabhi save kar sakti hoon jab Acorn extension se bulao. Yahan “save a note: …” bolein."), ctx: keep };
@@ -126,7 +127,36 @@ export function respond(input: string, ctx: Ctx, w: World): Reply {
     const m = buildMemory({ title: pg.title, content: body || pg.title, url, source: src }, now);
     const dl = m.deadline ? daysUntil(m.deadline, now) : null;
     const extra = dl != null && dl >= 0 ? R(hi, ` I found a deadline: ${fmtLong(m.deadline!)} — ${inTxt(dl)}. ${dl <= 2 ? "I’ll remind you right away and again before it closes." : "I’ll remind you the day before."}`, ` Deadline mili: ${fmtLong(m.deadline!)} — ${inTxt(dl)}. ${dl <= 2 ? "Abhi aur deadline se pehle phir yaad dilaungi." : "Ek din pehle yaad dilaungi."}`) : R(hi, " I didn’t see a deadline in it.", " Isme koi deadline nahi dikhi.");
-    return { text: R(hi, `Saved “${m.title}” from ${src}.${extra}`, `“${m.title}” ${src} se save ho gaya.${extra}`), ctx: { ...keep, focusId: m.id }, cards: [m.id], sources: [cite(m)], effects: [{ type: "addMemory", memory: m }], follow: [["Remind me tomorrow", "remind me tomorrow"], ["Summarise", "summarise"]] };
+    const cs = detectConcepts(`${m.content.slice(0, 5000)}`, m.title).slice(0, 2);
+    let link = "";
+    if (cs.length) {
+      const rel = relatedByConcept(cs.map((c) => c.id), w.memories, pg.url), nm = cs.map((c) => CONCEPTS[c.id].label).join(" + ");
+      link = R(hi, ` Concept: ${nm}.${rel.questions.length ? ` You already have ${rel.questions.length} saved question${rel.questions.length > 1 ? "s" : ""} for it — ask me.` : ""}`, ` Concept: ${nm}.${rel.questions.length ? ` Iske ${rel.questions.length} question pehle se save hain.` : ""}`);
+    }
+    return { text: R(hi, `Saved “${m.title}” from ${src}.${extra}${link}`, `“${m.title}” ${src} se save ho gaya.${extra}${link}`), ctx: { ...keep, focusId: m.id }, cards: [m.id], sources: [cite(m)], effects: [{ type: "addMemory", memory: m }], follow: [["Remind me tomorrow", "remind me tomorrow"], ["Summarise", "summarise"]] };
+  }
+
+  /* “did I save any question for this concept?” — connect a concept to saved practice problems */
+  if (/\b(questions?|problems?|practice|apply|exercises?|leetcode|sawal|prashn)\b/i.test(l) && /\b(save|saved|have i|did i|do i have|any|anything|koi|kuch|related|relevant|for|on|about)\b/i.test(l) && !/\b(remind|deadline)\b/i.test(l)) {
+    const pg = w.page;
+    const said = detectConcepts(q);
+    const fromPage = pg ? detectConcepts(`${pg.selection || ""} ${(pg.text || "").slice(0, 6000)}`, pg.title) : [];
+    const hits = said.length ? said : fromPage;
+    if (hits.length) {
+      const ids = hits.map((h) => h.id), label = ids.map((i) => CONCEPTS[i].label).join(" + ");
+      const { questions, material } = relatedByConcept(ids, w.memories, said.length ? undefined : pg?.url);
+      if (questions.length) {
+        const top = questions.slice(0, 4);
+        const list = top.map((x) => `“${x.m.title}” (${x.m.source})`).join("; ");
+        return { text: R(hi, `Yes — you saved ${questions.length} question${questions.length > 1 ? "s that use" : " that uses"} ${label}: ${list}. Start with “${top[0].m.title}”. ${CONCEPTS[ids[0]].apply}`, `Haan — ${label} ke ${questions.length} question save hain: ${list}. “${top[0].m.title}” se shuru karo. ${CONCEPTS[ids[0]].apply}`), cards: top.map((x) => x.m.id), sources: top.map((x) => cite(x.m)), exact: true, ctx: { ...keep, focusId: top[0].m.id }, follow: [["Quiz me", "quiz me"], ["Remind me tomorrow", "remind me tomorrow"]] };
+      }
+      if (material.length) {
+        const top = material.slice(0, 3);
+        return { text: R(hi, `You saved ${material.length} item${material.length > 1 ? "s" : ""} on ${label} (${top.map((x) => `“${x.m.title}”`).join(", ")}), but no practice question yet. Save one from LeetCode and I’ll link it.`, `${label} par ${material.length} item save hai (${top.map((x) => `“${x.m.title}”`).join(", ")}), lekin abhi koi practice question nahi. LeetCode se ek save karo, main link kar dungi.`), cards: top.map((x) => x.m.id), sources: top.map((x) => cite(x.m)), exact: true, ctx: keep };
+      }
+      return { text: R(hi, `Nothing saved on ${label} yet — no concept notes and no questions. ${pg && !said.length ? "Want me to save this page?" : ""}`.trim(), `${label} par abhi kuch save nahi hai. ${pg && !said.length ? "Yeh page save kar dun?" : ""}`.trim()), ctx: keep, follow: pg && !said.length ? [["Save this page", "save this page"]] : undefined };
+    }
+    if (pg && /\b(this|concept|iske|isse)\b/i.test(l)) return { text: R(hi, `I couldn’t tell which DSA concept this page is about. Select the key lines and ask again, or name it — e.g. “any question on binary search?”.`, `Is page ka DSA concept samajh nahi aaya. Key lines select karke dobara poochho, ya naam bolo — jaise “binary search ka koi question?”.`), ctx: keep, listenAfter: true };
   }
 
   /* “did I save anything for this?” — search with the current page as the query */
