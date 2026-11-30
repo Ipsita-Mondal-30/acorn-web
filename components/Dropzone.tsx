@@ -63,9 +63,9 @@ export default function Dropzone() {
         {items.map((i) => (
           <li key={i.id} className="card flex flex-col gap-0.5">
             {i.state === "reading" && <span className="animate-pulse text-sm">📖 Reading “{i.name}”…</span>}
-            {i.state === "error" && <span className="text-sm text-red-400">⚠️ {i.name}: {i.msg}</span>}
+            {i.state === "error" && <span className="text-sm text-red-600">⚠️ {i.name}: {i.msg}</span>}
             {i.state === "done" && <>
-              <div className="flex items-center gap-2 text-xs font-bold"><span className="rounded-full bg-sun px-2 py-0.5 text-[#1f1f1f]">{i.dup ? "already saved" : "saved"}</span>{i.kind && i.kind !== "other" && <span className="rounded-full border border-bark/30 px-2 py-0.5">{i.kind}</span>}</div>
+              <div className="flex items-center gap-2 text-xs font-bold"><span className="rounded-full bg-sun px-2 py-0.5 text-[#111]">{i.dup ? "already saved" : "saved"}</span>{i.kind && i.kind !== "other" && <span className="rounded-full border border-bark/30 px-2 py-0.5">{i.kind}</span>}</div>
               <Link href={`/library/${i.memId}`} className="font-extrabold underline-offset-2 hover:underline">{i.title}</Link>
               {i.deadline && <span className="text-sm">⏰ Deadline {new Date(i.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} — reminders set</span>}
               {i.action && <span className="text-sm text-bark/80">→ {i.action}</span>}

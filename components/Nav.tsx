@@ -7,15 +7,15 @@ const items = [["/", "Home"], ["/inbox", "Inbox"], ["/assistant", "Assistant"], 
 export default function Nav() {
   const p = usePathname(); const { health } = useStore();
   return (
-    <header className="sticky top-0 z-10 bg-[#1f1f1f]/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-4 pt-3">
-        <Link href="/" className="display flex items-center gap-2 text-3xl"><span aria-hidden>🌰</span><span>A<span className="text-sun">C</span>ORN</span></Link>
-        <div className="flex gap-1.5 text-[11px] font-bold"><span className={`rounded-full border px-2.5 py-0.5 ${health.whisper ? "border-mint text-mint" : "border-sun text-sun"}`} title={health.whisper ? "Speech-to-text by your self-hosted Whisper" : "Using browser speech recognition"}>{health.whisper ? "WHISPER (LOCAL)" : "BROWSER STT"}</span><span className={`rounded-full border px-2.5 py-0.5 ${health.llm ? "border-mint text-mint" : "border-line text-bark/50"}`}>{health.llm ? "LLM ON" : "LLM OFF"}</span></div>
+    <header className="sticky top-0 z-10 px-3 pt-3">
+      <div className="navpill mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[28px] px-5 py-2.5">
+        <Link href="/" className="display flex items-center gap-2 text-2xl"><span aria-hidden>🌰</span><span>acorn</span></Link>
+        <nav className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto" aria-label="Main">
+          {items.map(([h, l]) => { const on = h === "/" ? p === "/" : p.startsWith(h);
+            return <Link key={h} href={h} className={`whitespace-nowrap rounded-full border-2 px-3 py-1 text-[13px] font-semibold ${on ? "border-bark bg-sun" : "border-transparent text-bark/75 hover:text-bark"}`}>{l}</Link>; })}
+        </nav>
+        <div className="flex gap-1.5 text-[10px] font-semibold uppercase tracking-wider"><span className={`rounded-full border-2 border-bark px-2.5 py-0.5 ${health.whisper ? "bg-mint" : "bg-white"}`} title={health.whisper ? "Speech-to-text by your self-hosted Whisper" : "Using browser speech recognition"}>{health.whisper ? "Whisper" : "Browser STT"}</span><span className={`rounded-full border-2 border-bark px-2.5 py-0.5 ${health.llm ? "bg-mint" : "bg-white"}`}>{health.llm ? "Claude on" : "Claude key not set"}</span></div>
       </div>
-      <nav className="mx-auto flex max-w-5xl justify-start gap-1 overflow-x-auto px-3 py-2 sm:justify-center" aria-label="Main">
-        {items.map(([h, l]) => { const on = h === "/" ? p === "/" : p.startsWith(h);
-          return <Link key={h} href={h} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold ${on ? "bg-sun text-[#1f1f1f]" : "text-bark/70 hover:text-bark"}`}>{l}</Link>; })}
-      </nav>
     </header>
   );
 }

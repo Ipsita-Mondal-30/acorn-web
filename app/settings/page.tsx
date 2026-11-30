@@ -24,7 +24,7 @@ export default function Settings() {
       <section className="card flex flex-col gap-2"><h2 className="font-bold">Reminders on your phone (Telegram)</h2>
         {!ch ? <p className="text-sm">Loading…</p> : !ch.telegram.configured ? <p className="text-sm text-bark/70">Not set up. Create a bot with @BotFather on Telegram, put its token in <code>TELEGRAM_BOT_TOKEN</code> in your .env, and restart Acorn. Then you can send it screenshots and get deadline reminders and a {ch.digestHour}:00 morning digest as phone notifications.</p>
           : ch.telegram.paired ? <p className="text-sm">✅ Connected{ch.telegram.username ? ` to @${ch.telegram.username}` : ""}. Send it screenshots, links or notes; reminders and the {ch.digestHour}:00 digest arrive there.</p>
-          : <p className="text-sm">Open Telegram, find <b>@{ch.telegram.username ?? "your bot"}</b> and send: <code className="rounded bg-black/30 px-2 py-0.5">/start {ch.telegram.code}</code></p>}
+          : <p className="text-sm">Open Telegram, find <b>@{ch.telegram.username ?? "your bot"}</b> and send: <code className="rounded bg-bark/10 px-2 py-0.5">/start {ch.telegram.code}</code></p>}
       </section>
       <section className="card flex flex-col gap-2"><h2 className="font-bold">Microphone</h2>
         <p className="text-sm">Permission: <b>{perm}</b></p>

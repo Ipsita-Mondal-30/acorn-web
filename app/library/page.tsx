@@ -20,8 +20,8 @@ export default function Library() {
       <div className="flex items-center justify-between"><h1 className="text-2xl font-extrabold">Memory library <span className="text-base font-normal text-bark/60">({memories.length})</span></h1><button className="btn btn-amber" onClick={() => setAdd(!add)}>＋ Add</button></div>
       {add && <AddMemory onDone={() => setAdd(false)} />}
       <input className="input" placeholder="Search in plain language — “react reel”, “internship deadline”, “pdf”…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search memories" />
-      <div className="flex flex-wrap gap-2">{Object.keys(TOPICS).filter((k) => memories.some((m) => m.topics.includes(k))).map((k) => <button key={k} className={`chip ${cat === k ? "!bg-sun !text-[#1f1f1f]" : ""}`} onClick={() => setCat(cat === k ? null : k)}>{TOPICS[k].label}</button>)}</div>
-      <div className="flex flex-wrap gap-2">{sources.map((s) => <button key={s} className={`chip ${src === s ? "!bg-sun !text-[#1f1f1f]" : ""}`} onClick={() => setSrc(src === s ? null : s)}>{s}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{Object.keys(TOPICS).filter((k) => memories.some((m) => m.topics.includes(k))).map((k) => <button key={k} className={`chip ${cat === k ? "!bg-sun !text-[#111]" : ""}`} onClick={() => setCat(cat === k ? null : k)}>{TOPICS[k].label}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{sources.map((s) => <button key={s} className={`chip ${src === s ? "!bg-sun !text-[#111]" : ""}`} onClick={() => setSrc(src === s ? null : s)}>{s}</button>)}</div>
       {!hydrated ? <div className="skel w-full" /> : list.length === 0 ? <div className="card text-center text-bark/70">No memories match. Try different words, or ask Acorn by voice.</div> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.map((m) => <MemoryCard key={m.id} m={m} />)}</div>}
     </div>
   );

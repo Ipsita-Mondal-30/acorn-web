@@ -15,19 +15,18 @@ export default function Home() {
   const pending = reminders.filter((r) => !r.done).length;
   return (
     <div className="flex flex-col gap-8">
-      <section className="relative text-center">
-        <span className="floaty absolute left-2 top-2 text-5xl sm:left-10" aria-hidden>✏️</span>
-        <span className="floaty absolute right-2 top-0 text-5xl [animation-delay:1s] sm:right-10" aria-hidden>🚀</span>
-        <h1 className="mx-auto max-w-3xl text-5xl sm:text-7xl">Say <span className="text-sun">“Hey Acorn”</span><br />and <span className="hl">remember</span> everything</h1>
-        <p className="mx-auto mt-3 max-w-xl text-bark/70">Ask for anything you saved — in English, हिन्दी or Hinglish.</p>
+      <section className="relative pt-4 text-center">
+        <span className="tag">Voice-first memory + reminders</span>
+        <h1 className="mx-auto mt-4 max-w-3xl text-5xl sm:text-6xl">Everything you save, one inbox. <span className="hl">Say it</span>, and Acorn finds it.</h1>
+        <p className="mx-auto mt-3 max-w-xl text-bark/70">Screenshots, posts and forwards, read for deadlines and next steps, then brought back when it matters. Ask in English, हिन्दी or Hinglish.</p>
         <div className="panel mt-6"><Assistant /></div>
       </section>
       <DigestPanel />
       <section>
-        <h2 className="mb-3 text-3xl sm:text-4xl">Jump <span className="sticker bg-mint text-[#1f1f1f]">straight</span> in</h2>
+        <h2 className="mb-3 text-3xl sm:text-4xl">Jump <span className="sticker bg-mint">straight</span> in</h2>
         <div className="grid gap-4 sm:grid-cols-4">
-          {[["/inbox", "🖼️", "Inbox", "Drop screenshots & posts", "bg-sun"], ["/assistant", "🎙️", "Voice assistant", "Talk to your memory", "bg-pinky"], ["/learn", "🎓", "Quiz me", "Revise saved notes", "bg-indigo2 !text-white"], ["/opportunities", "💼", `${upcoming} open deadlines`, "Internships & more", "bg-mint"]].map(([h, i, l, d, c]) => (
-            <Link key={h} href={h} className={`flex flex-col gap-1 rounded-3xl p-4 text-[#1f1f1f] transition hover:-translate-y-1 hover:rotate-1 ${c}`}><div className="text-5xl drop-shadow">{i}</div><b className="text-lg leading-tight">{l}</b><span className="text-sm opacity-80">{d}</span></Link>))}
+          {[["/inbox", "🖼️", "Inbox", "Drop screenshots & posts", "bg-sun"], ["/assistant", "🎙️", "Voice assistant", "Talk to your memory", "bg-pinky"], ["/learn", "🎓", "Quiz me", "Revise saved notes", "bg-indigo2"], ["/opportunities", "💼", `${upcoming} open deadlines`, "Internships & more", "bg-mint"]].map(([h, i, l, d, c]) => (
+            <Link key={h} href={h} className={`flex flex-col gap-1 rounded-3xl tile p-4 text-[#111] transition hover:-translate-y-1 hover:rotate-1 ${c}`}><div className="text-5xl drop-shadow">{i}</div><b className="text-lg leading-tight">{l}</b><span className="text-sm opacity-80">{d}</span></Link>))}
         </div>
       </section>
       <section>

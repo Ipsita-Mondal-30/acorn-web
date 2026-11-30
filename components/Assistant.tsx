@@ -42,7 +42,7 @@ export default function Assistant({ full }: { full?: boolean }) {
         {(state === "listening" || state === "speaking") && <><span className="ring-anim absolute inset-5 rounded-full border-2 border-acorn" /><span className="ring-anim absolute inset-5 rounded-full border-2 border-acorn [animation-delay:.45s]" /></>}
         <button onClick={onOrb} aria-label={label}
           style={{ transform: voice.listening ? `scale(${1 + voice.level * 0.25})` : undefined }}
-          className={`relative z-[1] h-28 w-28 rounded-full text-5xl text-white shadow-xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-500 ${state === "idle" ? "breathe" : ""} ${state === "listening" ? "bg-leaf" : state === "speaking" ? "bg-blue-500" : state === "error" ? "bg-orange-700" : "bg-gradient-to-br from-acorn-light to-acorn"} ${state === "processing" ? "animate-spin" : ""}`}>
+          className={`relative z-[1] h-28 w-28 rounded-full text-5xl text-bark border-2 border-bark shadow-[4px_4px_0_#111] focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-500 ${state === "idle" ? "breathe" : ""} ${state === "listening" ? "bg-mint" : state === "speaking" ? "bg-indigo2" : state === "error" ? "bg-pinky" : "bg-sun"} ${state === "processing" ? "animate-spin" : ""}`}>
           {state === "listening" ? "⏹" : state === "processing" ? "⏳" : state === "speaking" ? "🔈" : "🎙️"}
         </button>
       </div>
@@ -59,8 +59,8 @@ export default function Assistant({ full }: { full?: boolean }) {
       {(full || chat.length > 0) && (
         <div className="mt-2 flex w-full max-w-3xl flex-col gap-3" aria-live="polite">
           {chat.map((m) => (
-            <div key={m.id} className={`max-w-[92%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.role === "user" ? "self-end rounded-br-sm bg-indigo2 text-white" : `self-start rounded-bl-sm border ${m.error ? "border-orange-300 bg-orange-50" : "border-line bg-[#2b2b2b]"}`}`}>
-              <div className={`text-xs font-bold ${m.role === "user" ? "text-white/80" : "text-acorn"}`}>{m.role === "user" ? "You" : "Acorn"}</div>
+            <div key={m.id} className={`max-w-[92%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.role === "user" ? "self-end rounded-br-sm border-2 border-bark bg-indigo2" : `self-start rounded-bl-sm border-2 ${m.error ? "border-orange-300 bg-orange-50" : "border-line bg-white"}`}`}>
+              <div className={`text-xs font-bold ${m.role === "user" ? "text-bark/70" : "text-acorn"}`}>{m.role === "user" ? "You" : "Acorn"}</div>
               {m.text}
               {m.role === "user" && m.id === lastUser?.id && <button className="ml-2 text-xs underline opacity-70" onClick={() => setText(m.text)}>✏️ fix</button>}
               {m.cards && m.cards.length > 0 && <div className="mt-2 grid gap-2 text-bark sm:grid-cols-2">{m.cards.map((id) => { const mm = memories.find((x) => x.id === id); return mm ? <MemoryCard key={id} m={mm} compact /> : null; })}</div>}
@@ -68,7 +68,7 @@ export default function Assistant({ full }: { full?: boolean }) {
               {m.follow && <div className="mt-2 flex flex-wrap gap-1.5 text-bark">{m.follow.map(([l, q]) => <button key={l} className="chip !py-1" disabled={busy} onClick={() => handle(q)}>{l}</button>)}</div>}
             </div>
           ))}
-          {busy && <div className="max-w-[92%] self-start rounded-2xl border border-line bg-[#2b2b2b] px-4 py-3"><div className="skel w-64" /><div className="skel mt-2 w-40" /></div>}
+          {busy && <div className="max-w-[92%] self-start rounded-2xl border border-line bg-white px-4 py-3"><div className="skel w-64" /><div className="skel mt-2 w-40" /></div>}
           <div ref={endRef} />
           {chat.length > 0 && <button className="self-center text-xs text-bark/50 underline" onClick={clearChat}>Clear conversation</button>}
         </div>

@@ -5,11 +5,11 @@ import Nav from "@/components/Nav";
 import PwaRegister from "@/components/PwaRegister";
 
 export const metadata: Metadata = { manifest: "/manifest.webmanifest", title: "Acorn — your voice-first memory", description: "Say “Hey Acorn” and find what you saved." };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e08a1e" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#faf8f2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en"><body>
+    <html lang="en"><head><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Geist:wght@400;500;600&display=swap" /></head><body>
       <StoreProvider>
         <PwaRegister />
         <Nav />

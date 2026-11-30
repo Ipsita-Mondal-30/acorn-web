@@ -24,7 +24,7 @@ export default function Reminders() {
     <div className="flex flex-col gap-3">
       <h1 className="text-2xl font-extrabold">Reminders</h1>
       <form onSubmit={add} className="card flex flex-wrap gap-2"><input className="input flex-1" placeholder="New reminder…" value={title} onChange={(e) => setTitle(e.target.value)} /><input className="input !w-auto" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /><button className="btn btn-amber">Add</button></form>
-      {call && <div role="status" className="rounded-xl bg-bark p-3 text-white">🔊 <b>Acorn says:</b><br />{call}</div>}
+      {call && <div role="status" className="rounded-xl border-2 border-bark bg-sun p-3">🔊 <b>Acorn says:</b><br />{call}</div>}
       {!hydrated ? <div className="skel w-full" /> : <>
         <h2 className="font-bold">Upcoming ({act.length})</h2>{act.length ? act.map((r) => <Row key={r.id} r={r} />) : <div className="card text-bark/70">No pending reminders. Try “Hey Acorn, remind me to revise SQL tomorrow at 7 pm”.</div>}
         {done.length > 0 && <><h2 className="font-bold">Completed ({done.length})</h2>{done.map((r) => <Row key={r.id} r={r} />)}</>}</>}
