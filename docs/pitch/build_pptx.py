@@ -48,10 +48,9 @@ for idx, s in enumerate(SLIDES, 1):
     if k == "cover":
         tb(sl, 0.65, 0.42, 6, 0.3, "PITCH DECK", 11, th["fg"], True)
         tb(sl, 0.65, 1.5, 8, 2.2, s["title"], 110, th["acc"], True)
-        tb(sl, 0.65, 3.9, 8.5, 1.2, s["sub"], 24, th["fg"])
-        tb(sl, 0.65, 5.2, 8.5, 0.8, "   ·   ".join(s["lines"]), 15, th["fg"])
-        for i, hh in enumerate([0.5, 1.1, 1.7, 0.9, 2.3, 1.5, 0.8, 2.0, 1.2, 0.6, 1.8, 1.0, 0.4]):
-            box(sl, 9.3 + i * 0.27, 3.3 - hh / 2 + 0.3, 0.14, hh, th["acc"], 0.5)
+        tb(sl, 0.65, 3.9, 6.3, 1.4, s["sub"], 22, th["fg"])
+        tb(sl, 0.65, 5.5, 6.3, 0.8, s["lines"], 14, th["fg"])
+        sl.shapes.add_picture(os.path.join(os.path.dirname(__file__), s["img"]), Inches(7.4), Inches(1.6), width=Inches(5.4))
         tb(sl, 0.65, 6.85, 10, 0.3, s["foot"], 11, th["fg"])
     elif k in ("cards", "cards4"):
         head(sl, s, th); cards(sl, s["cards"], th)
@@ -61,6 +60,12 @@ for idx, s in enumerate(SLIDES, 1):
             x = 0.65 + i * (w + gap); box(sl, x, 3.05, w, 2.9, th["card"])
             tb(sl, x + 0.25, 3.25, w - 0.5, 1.0, a, 52, th["acc"], True); tb(sl, x + 0.25, 4.4, w - 0.5, 0.9, c, 16, th["fg"], True); tb(sl, x + 0.25, 5.35, w - 0.5, 0.5, d, 10.5, th["fg"])
         tb(sl, 0.65, 6.2, 12, 0.7, s["note"], 11.5, th["fg"])
+    elif k == "shots":
+        head(sl, s, th); w = (W - 1.3 - 0.5) / 3
+        for i, (pth, cap) in enumerate(s["shots"]):
+            x = 0.65 + i * (w + 0.25); pic = sl.shapes.add_picture(os.path.join(os.path.dirname(__file__), pth), Inches(x), Inches(3.0), width=Inches(w))
+            pic.crop_bottom = 0.45; pic.height = int(pic.height * 0.55); pic.line.color.rgb = rgb("#111111"); pic.line.width = Pt(2.5)
+            tb(sl, x, 3.0 + w * 860 / 1360 * 0.55 + 0.15, w, 0.5, cap, 12, th["fg"], True)
     elif k == "flow":
         head(sl, s, th); n = len(s["steps"]); gap = 0.18; w = (W - 1.3 - gap * (n - 1)) / n
         for i, (a, t, p) in enumerate(s["steps"]):

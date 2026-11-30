@@ -58,14 +58,17 @@ def render(s, i, n):
         bars = "".join(f'<i style="height:{h}px;background:{acc}"></i>' for h in [40,90,140,70,190,120,60,170,100,50,150,80,30,110,60,20])
         b = (f'<div class="top"><span>Pitch deck</span><span>Round 2</span></div>'
              f'<h1 style="font-size:210px;margin-top:70px;color:{acc}">{E(s["title"])}</h1>'
-             f'<div class="sub" style="font-size:46px;max-width:1300px">{E(s["sub"])}</div>'
-             f'<div class="sub" style="font-size:30px">{" &nbsp;·&nbsp; ".join(E(x) for x in s["lines"])}</div>'
-             f'<div class="wave" style="position:absolute;right:110px;top:250px;height:420px;flex-direction:row">{bars}</div>')
+             f'<div class="sub" style="font-size:44px;max-width:800px">{E(s["sub"])}</div>'
+             f'<div class="sub" style="font-size:28px;max-width:800px">{"<br>".join(E(x) for x in s["lines"])}</div>'
+             f'<img src="{E(s["img"])}" style="position:absolute;right:80px;top:210px;width:880px;border-radius:28px;border:6px solid #111;box-shadow:14px 14px 0 rgba(0,0,0,.35)">')
     elif k in ("cards", "cards4"):
         b = head(s, th, i) + '<div class="body">' + "".join(card_html(c, th) for c in s["cards"]) + '</div>'
     elif k == "stats":
         st = "".join(f'<div class="card stat" style="background:{th["card"]}"><b style="color:{acc}">{E(a)}</b><span>{E(c)}</span><em>{E(d)}</em></div>' for a, c, d in s["stats"])
         b = head(s, th, i) + f'<div class="body" style="max-height:440px">{st}</div><div class="note">{E(s["note"])}</div>'
+    elif k == "shots":
+        sh = "".join(f'<div style="flex:1;display:flex;flex-direction:column;gap:16px"><img src="{E(p)}" style="width:100%;border-radius:22px;border:5px solid #111;box-shadow:10px 10px 0 rgba(0,0,0,.3);object-fit:cover;object-position:top;height:420px"><div style="font-size:24px;font-weight:700">{E(c)}</div></div>' for p, c in s["shots"])
+        b = head(s, th, i) + f'<div class="body" style="gap:34px;margin-top:34px">{sh}</div>'
     elif k == "flow":
         st = "".join(f'<div class="card" style="background:{th["card"]};padding:30px 26px"><div class="num" style="background:{acc};color:#111">{E(a)}</div><h3 style="font-size:34px">{E(t)}</h3><p style="font-size:22px">{E(p)}</p></div>' for a, t, p in s["steps"])
         b = head(s, th, i) + f'<div class="body">{st}</div>'

@@ -11,7 +11,7 @@ THEMES = {
 SLIDES = [
  dict(kind="cover", theme="brown", title="Acorn", sub="Say it. Acorn remembers it, reads it, and reminds you.",
       lines=["A voice-first memory and reminder companion for India", "English  ·  हिन्दी  ·  Hinglish"],
-      foot="Team Strand  ·  github.com/Ipsita-Mondal-30/acorn-web"),
+      foot="Team Strand  ·  github.com/Ipsita-Mondal-30/acorn-web", img="img/home.png"),
 
  dict(kind="cards", theme="cream", num="01.", label="problem", title="What we save, we forget.",
       sub="Screenshots, reels, LinkedIn posts and WhatsApp forwards pile up in a dozen places, and the deadline inside them passes.",
@@ -49,6 +49,12 @@ SLIDES = [
             ("\"Have I saved a question for this concept?\"", "Maps the concept page to your saved LeetCode / GFG questions across 14 DSA pattern families."),
             ("\"Anything due tomorrow?\"  /  \"kal kya deadline hai?\"", "Reads out deadlines and reminders. Works in English, Hindi and Hinglish."),
             ("\"Remind me\" on a saved item", "Creates a reminder that is pushed to Telegram at the right time.")]),
+
+ dict(kind="shots", theme="green", num="06.", label="the app", title="The real app, running today.",
+      sub="Screenshots from the Docker build: speak or type on Home, find everything in the Library, and see the deadline and next step Acorn extracted.",
+      shots=[("img/home.png", "Home: tap the mic and speak, or type"),
+             ("img/library.png", "Library: every save in one place"),
+             ("img/detail.png", "Detail: deadline, next step and a one-tap reminder")]),
 
  dict(kind="cards4", theme="blue", num="06.", label="voice, built for India", title="Voice that holds up in real life.",
       sub="Design choices that make speaking dependable for Indian users, not just a demo.",
@@ -105,3 +111,9 @@ SLIDES = [
       people=[("Avi Srivastava", "Co-Founder"), ("Ipsita Mondal", "Co-Founder")],
       foot="github.com/Ipsita-Mondal-30/acorn-web   ·   docker compose up   ·   Team Strand"),
 ]
+
+# number the sections in order (cover and closing have none)
+_n = 0
+for _s in SLIDES:
+    if _s["kind"] in ("cover", "closing"): continue
+    _n += 1; _s["num"] = f"{_n:02d}."
