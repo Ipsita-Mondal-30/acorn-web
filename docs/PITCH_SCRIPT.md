@@ -90,7 +90,7 @@ Record this as one continuous screen capture with your voice audible. Do each st
 >
 > **[On screen: page 15 of the deck, "Acorn calls you", labelled future scope]**
 >
-> "And next, Acorn will *call* you: 'You saved posts on BFS and DFS. Ready for a quick quiz?' If you hang up, it emails: 'Want to schedule a call later?'
+> "And Acorn already *calls* you, in the browser: 'You saved notes on DFS and BFS. Ready for a quick quiz?' If you hang up, it prepares an email: 'Want to schedule a call later?' Next, it rings your real phone.
 >
 > Priya never misses a deadline again, because she never has to type to remember. Acorn: say it once. We remember it. It runs with one command: docker compose up."
 
@@ -103,7 +103,7 @@ Record this as one continuous screen capture with your voice audible. Do each st
 - **How is it different? (USP)** Notes apps store what you type. Read-later apps store links. Voice assistants answer from the open web. Acorn is the one loop that goes from a spoken sentence, to reading a screenshot into a deadline and next step, to a reminder pushed to your phone, with answers only from what you saved. Category-level comparison; individual products vary.
 - **What is the moat?** The loop, not any one feature: capture by voice anywhere, reading with deadlines extracted, and a clock that pushes you. Plus grounded answers that never guess, which builds trust.
 - **What are the risks?** Browser speech recognition varies by browser and sends audio to Google in Chrome (mitigation: optional self-hosted Whisper). Claude API cost and rate limits (mitigation: quotas, friendly fallbacks). Both are on the dependencies slide.
-- **What about the calling agent?** Future scope, clearly not built. Acorn phones you to remind you or quiz you on a concept you saved (for example BFS and DFS), asks questions by voice, and if you hang up it emails you to reschedule. It needs a telephony provider, speech-to-text and text-to-speech for calls, email, and compliance with Indian telecom and consent rules, all still to be researched and priced.
+- **What about the calling agent?** A working prototype runs in the browser (`/call`): it writes questions only from your saved notes, asks them by voice, grades spoken answers, and on hang-up prepares a follow-up email where one tap books a real reminder. Real phone-network calls and sending the email are future scope. On a phone, Acorn would ring you to remind or quiz you on a concept you saved (for example BFS and DFS). That needs a telephony provider, speech-to-text and text-to-speech for calls, email, and compliance with Indian telecom and consent rules, all still to be researched and priced.
 - **What is honestly not built yet?** The calling agent, direct WhatsApp integration, auto-import of Instagram or LinkedIn saved lists, semantic search, multi-user accounts, Telegram voice notes.
 
 ## Recording checklist
