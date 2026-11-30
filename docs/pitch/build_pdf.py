@@ -76,7 +76,7 @@ def render(s, i, n):
         b = head(s, th, i) + f'<div class="body" style="gap:34px;margin-top:34px">{sh}</div>'
     elif k == "flow":
         st = "".join(f'<div class="card" style="background:{th["card"]};padding:30px 26px"><div class="num" style="background:{acc};color:#111">{E(a)}</div><h3 style="font-size:34px">{E(t)}</h3><p style="font-size:22px">{E(p)}</p></div>' for a, t, p in s["steps"])
-        b = head(s, th, i) + f'<div class="body">{st}</div>'
+        b = head(s, th, i) + f'<div class="body">{st}</div>' + (f'<div class="note">{E(s["note"])}</div>' if s.get("note") else "")
     elif k == "table":
         hd = "".join(f"<th>{E(h)}</th>" for h in s["head"])
         rows = "".join("<tr>" + "".join(f'<td style="background:{th["card"]};color:{th["cardfg"]}">{E(c)}</td>' for c in r) + "</tr>" for r in s["rows"])

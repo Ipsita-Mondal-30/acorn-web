@@ -1,6 +1,6 @@
 # Acorn: 3-minute pitch video script
 
-Format: YouTube (public or unlisted), 3:00 maximum. About 410 spoken words including your five demo phrases. That is roughly 2:50 at a brisk, confident pace, so trim the demo narration first if you run over. Hard limit: 3:00. Read it aloud once with a timer before recording.
+Format: YouTube (public or unlisted), 3:00 maximum. About 440 spoken words including your five demo phrases. That is roughly 3:00 at a brisk pace, which is too tight, so cut the demo narration and the how-it-works beat before recording. Say the future-scope line only if it still fits. Hard limit: 3:00. Read it aloud once with a timer before recording.
 
 **Tone:** a founder who thinks like a Harvard-trained operator and a builder: story first, then the problem with numbers, then proof by demo, then how it works, then the ask. Calm, confident, a little funny.
 
@@ -78,7 +78,7 @@ Record this as one continuous screen capture with your voice audible. Do each st
 >
 > "And Acorn comes after *you*: a server-side clock pushes reminders to your phone on Telegram, even with every browser closed, plus a morning digest."
 >
-> **[On screen: slide 9, "Others store. Acorn listens and chases you."]**
+> **[On screen: page 9 of the deck, "Others store. Acorn listens and chases you."]**
 >
 > "That is the difference. Notes apps store. Voice assistants answer from the open web. Acorn closes the loop: you speak, it reads the screenshot and finds the deadline, and then it chases you. And it only answers from what you actually saved."
 
@@ -88,7 +88,11 @@ Record this as one continuous screen capture with your voice audible. Do each st
 
 > **[On screen: the GitHub URL and the Acorn logo]**
 >
-> "Priya never misses a deadline again, because she never has to type to remember. Acorn: say it once. We remember it. It runs with one command: docker compose up."
+> **[On screen: page 15 of the deck, "Acorn calls you", labelled future scope]**
+>
+> "And next, Acorn will *call* you: 'You saved posts on BFS and DFS. Ready for a quick quiz?' If you hang up, it emails: 'Want to schedule a call later?'
+>
+> Priya never misses a deadline again, because she never has to type to remember. Acorn: say it once. We remember it. It runs with one command: docker compose up."
 
 ---
 
@@ -99,7 +103,8 @@ Record this as one continuous screen capture with your voice audible. Do each st
 - **How is it different? (USP)** Notes apps store what you type. Read-later apps store links. Voice assistants answer from the open web. Acorn is the one loop that goes from a spoken sentence, to reading a screenshot into a deadline and next step, to a reminder pushed to your phone, with answers only from what you saved. Category-level comparison; individual products vary.
 - **What is the moat?** The loop, not any one feature: capture by voice anywhere, reading with deadlines extracted, and a clock that pushes you. Plus grounded answers that never guess, which builds trust.
 - **What are the risks?** Browser speech recognition varies by browser and sends audio to Google in Chrome (mitigation: optional self-hosted Whisper). Claude API cost and rate limits (mitigation: quotas, friendly fallbacks). Both are on the dependencies slide.
-- **What is honestly not built yet?** Direct WhatsApp integration, auto-import of Instagram or LinkedIn saved lists, semantic search, multi-user accounts, Telegram voice notes.
+- **What about the calling agent?** Future scope, clearly not built. Acorn phones you to remind you or quiz you on a concept you saved (for example BFS and DFS), asks questions by voice, and if you hang up it emails you to reschedule. It needs a telephony provider, speech-to-text and text-to-speech for calls, email, and compliance with Indian telecom and consent rules, all still to be researched and priced.
+- **What is honestly not built yet?** The calling agent, direct WhatsApp integration, auto-import of Instagram or LinkedIn saved lists, semantic search, multi-user accounts, Telegram voice notes.
 
 ## Recording checklist
 

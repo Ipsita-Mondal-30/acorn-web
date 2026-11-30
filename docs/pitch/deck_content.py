@@ -111,11 +111,20 @@ SLIDES = [
              ("2", "Phase 2: grow", "Campus ambassadors, DSA and placement communities on Telegram, WhatsApp and Discord. Short demo videos: \"forward a screenshot, never miss the deadline\"."),
              ("3", "Phase 3: monetise", "Hosted plan, institute deployments, and deeper voice: Telegram voice notes and fully on-device recognition.")]),
 
+ dict(kind="flow", theme="green", num="", label="future scope: planned, not built yet", title="Acorn calls you. A voice agent that quizzes you.",
+      sub="The next step for voice: Acorn phones you at the right moment, talks to you, and follows up if you hang up.",
+      steps=[("1", "You opt in", "Pick a time and a number. You say yes to calls, and can stop them any time."),
+             ("2", "Acorn calls", "\"Hi, you saved posts on BFS and DFS last week. Ready for a quick quiz?\" It picks from what you actually saved."),
+             ("3", "Quiz by voice", "It asks, you answer out loud in English, Hindi or Hinglish. It checks your answer against your saved notes and explains gaps."),
+             ("4", "Call dropped?", "If you cut the call, Acorn marks the quiz as unfinished and does not keep calling."),
+             ("5", "Email follow-up", "\"Want to schedule a call for later?\" One tap picks a new time. Deadlines trigger a reminder call too.")],
+      note="Needs a telephony provider, speech-to-text and text-to-speech for calls, an email service, and compliance with Indian telecom and consent rules. Costs and rules to be verified before we build."),
+
  dict(kind="traction", theme="brown", num="12.", label="traction and roadmap", title="The core product is live. Next we validate.",
       sub="A working prototype today. We list what is built and what is not.",
       cols=[("Built and tested", ["Voice loop: mic and hotkey, spoken replies, Hinglish phrases", "Capture: Chrome extension, Telegram bot, share sheet, Inbox", "Claude vision for screenshots and PDFs, duplicate detection", "Server clock, morning digest, resurfacing", "55 automated checks pass; docker compose up works with no keys"]),
-            ("Next 6 months", ["Pilot with student and placement groups", "Telegram voice notes (via Whisper)", "Per-user quotas and a hosted plan", "More languages for speech and replies"]),
-            ("Not built yet", ["Direct WhatsApp integration", "Auto-import of Instagram / LinkedIn saved lists", "Semantic search and multi-user accounts"])],
+            ("Next 6 months", ["Pilot with student and placement groups", "Voice calling agent: reminder calls and spoken quizzes", "Telegram voice notes (via Whisper)", "Per-user quotas and a hosted plan"]),
+            ("Not built yet", ["Calling agent and email follow-ups", "Direct WhatsApp integration", "Auto-import of saved lists, semantic search, multi-user"])],
       note="Built by voice too: the product brief and every change request were dictated with Wispr Flow."),
 
  dict(kind="closing", theme="brown", title="Thank you", sub="Let's build the memory layer for how India saves things.",

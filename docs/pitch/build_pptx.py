@@ -80,10 +80,11 @@ for idx, s in enumerate(SLIDES, 1):
     elif k == "flow":
         head(sl, s, th); n = len(s["steps"]); gap = 0.18; w = (W - 1.3 - gap * (n - 1)) / n
         for i, (a, t, p) in enumerate(s["steps"]):
-            x = 0.65 + i * (w + gap); box(sl, x, 3.0, w, 3.7, th["card"])
+            x = 0.65 + i * (w + gap); box(sl, x, 3.0, w, 3.6 if not s.get('note') else 3.55, th["card"])
             o = sl.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x + 0.2), Inches(3.2), Inches(0.5), Inches(0.5)); o.fill.solid(); o.fill.fore_color.rgb = rgb(th["acc"]); o.line.fill.background()
             tb(sl, x + 0.2, 3.2, 0.5, 0.5, a, 16, "#111111", True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
             tb(sl, x + 0.2, 3.85, w - 0.4, 0.5, t, 17, th["fg"], True); tb(sl, x + 0.2, 4.4, w - 0.4, 2.2, p, 11.5, th["fg"])
+        if s.get("note"): tb(sl, 0.65, 6.75, 12, 0.4, s["note"], 10.5, th["fg"])
     elif k == "table":
         head(sl, s, th); cols = len(s["head"]); widths = [3.6, 4.2, 4.3] if cols == 3 else [5.2, 6.9]
         y = 3.0; x0 = 0.65
