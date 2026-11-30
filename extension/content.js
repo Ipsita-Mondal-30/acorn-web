@@ -29,18 +29,18 @@
   const root = host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>
     *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-    #box{width:360px;max-height:70vh;overflow:auto;background:#1f1f1f;color:#f4f1ea;border:1px solid #3b3b3b;border-radius:24px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45);font-size:14px;line-height:1.4}
+    #box{width:380px;max-height:70vh;overflow:auto;background:#faf8f2;color:#111;border:3px solid #111;border-radius:28px;padding:16px;box-shadow:6px 6px 0 rgba(17,17,17,.25);font-size:15px;line-height:1.4}
     .row{display:flex;align-items:center;gap:10px}.sp{flex:1}
-    h1{font:400 22px Impact,"Arial Narrow Bold",sans-serif;letter-spacing:.03em;margin:0;text-transform:uppercase}h1 b{color:#ffd84d;font-weight:400}
-    button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:6px 12px;background:#ffd84d;color:#1f1f1f;font-weight:700}
-    button.sec{background:#2b2b2b;color:#f4f1ea;border:1px solid #3b3b3b}
-    #orb{width:64px;height:64px;font-size:28px;padding:0;background:linear-gradient(135deg,#f6b44c,#e08a1e);color:#fff}
-    #orb.rec{background:#2f7d5b;animation:p 1s infinite}#orb.busy{background:#6c6cf2}
+    h1{font:700 24px "Comic Neue","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;letter-spacing:-.01em;margin:0}h1 b{color:#111;font-weight:700;background:#ffd85a;border-radius:8px;padding:0 4px}
+    button{font:inherit;cursor:pointer;border:2px solid #111;border-radius:999px;padding:6px 12px;background:#ffd85a;color:#111;font-weight:700}
+    button.sec{background:#fff;color:#111}
+    #orb{width:68px;height:68px;font-size:30px;padding:0;background:#ffd85a;box-shadow:3px 3px 0 #111}
+    #orb.rec{background:#9bc995;animation:p 1s infinite}#orb.busy{background:#c9d3f7}
     @keyframes p{50%{transform:scale(1.08)}}
-    #st{font-weight:700}#hint{color:#bdb8ae;font-size:12px;min-height:16px}
-    input{width:100%;padding:8px 10px;border-radius:14px;border:1px solid #3b3b3b;background:#2b2b2b;color:#f4f1ea;font:inherit;margin-top:8px}
-    .msg{margin-top:8px;padding:8px 10px;border-radius:14px;background:#2b2b2b;white-space:pre-wrap}.msg.u{background:#6c6cf2}.msg.err{background:#5a2b1f}
-    .card{display:block;margin-top:6px;padding:6px 10px;border-radius:12px;background:#ffd84d;color:#1f1f1f;text-decoration:none;font-weight:700;font-size:13px}
+    #st{font-weight:800;font-size:17px}#hint{color:#555;font-size:12px;min-height:16px}
+    input{width:100%;padding:9px 12px;border-radius:16px;border:2px solid #111;background:#fff;color:#111;font:inherit;margin-top:10px}
+    .msg{margin-top:8px;padding:9px 12px;border-radius:16px;background:#fff;border:2px solid #111;white-space:pre-wrap}.msg.u{background:#c9d3f7}.msg.err{background:#f7c9bd}
+    .card{display:block;margin-top:6px;padding:7px 12px;border-radius:14px;background:#ffd85a;border:2px solid #111;color:#111;text-decoration:none;font-weight:700;font-size:13px}
     .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   </style>
   <div id="box" hidden>
