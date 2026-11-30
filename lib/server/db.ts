@@ -3,7 +3,8 @@ import path from "path";
 import { Memory, Reminder, Settings } from "../types";
 import { remindersForMemory } from "../extract";
 
-export interface Meta { lastDigest?: string; tgChat?: number; tgCode?: string; tgOffset?: number }
+export interface Followup { id: string; topic: string; at: number; subject: string; body: string; status: "draft" | "scheduled" }
+export interface Meta { lastDigest?: string; tgChat?: number; tgCode?: string; tgOffset?: number; followups?: Followup[] }
 export interface DB { memories: Memory[]; reminders: Reminder[]; settings: Settings; meta?: Meta }
 export const dataDir = () => DIR;
 export const meta = (): Meta => (db().meta ??= {});

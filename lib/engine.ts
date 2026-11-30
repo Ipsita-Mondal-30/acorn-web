@@ -87,11 +87,20 @@ export function checklistFor(m: Memory, now: number): string[] {
 const R = (hi: boolean, en: string, h: string) => (hi ? h : en);
 const idsOf = (a: Memory[]) => a.map((m) => m.id);
 
+/* Hindi speech recognition returns Devanagari. Map the common words onto the Latin keywords the intent rules already know,
+   so “कल क्या डेडलाइन है?” works exactly like “kal kya deadline hai?”. */
+const DEVA: [string, string][] = [["डेडलाइन", "deadline"], ["इंटर्नशिप", "internship"], ["इंटर्न", "internship"], ["स्कॉलरशिप", "scholarship"], ["रिमाइंडर", "reminder"], ["याद दिलाना", "yaad dilana"], ["याद दिला", "yaad dila"], ["याद", "yaad"], ["क्विज़", "quiz"], ["क्विज", "quiz"], ["सेव", "save"], ["बताओ", "batao"], ["बताइए", "batao"], ["दिखाओ", "dikhao"], ["कब तक", "kab tak"], ["अंतिम तारीख", "last date"], ["तारीख", "date"], ["कल", "kal"], ["आज", "aaj"], ["क्या", "kya"], ["कौन", "kaun"], ["कब", "kab"], ["कोई", "koi"], ["कुछ", "kuch"], ["मैंने", "maine"], ["मुझे", "mujhe"], ["मेरा", "mera"], ["मेरे", "mere"], ["मेरी", "meri"], ["लिए", "liye"], ["नौकरी", "job"], ["है", "hai"], ["हैं", "hain"], ["था", "tha"], ["थी", "thi"], ["में", "mein"], ["का", "ka"], ["की", "ki"], ["के", "ke"], ["को", "ko"], ["पर", "par"], ["से", "se"]];
+export function romanise(q: string): string {
+  if (!/[ऀ-ॿ]/.test(q)) return q;
+  let o = q; for (const [d, r] of DEVA) o = o.split(d).join(` ${r} `);
+  return o.replace(/\s+/g, " ").trim();
+}
+
 /* ---------- main intent router ---------- */
 export function respond(input: string, ctx: Ctx, w: World): Reply {
   const now = w.now ?? Date.now();
-  const q = input.replace(/^\s*(hey|hi|ok|okay)[\s,]*(a\s?corn|acorn)[\s,.]*/i, "").trim() || input.trim();
-  const l = q.toLowerCase(); const hi = isHinglish(q);
+  const q = romanise(input.replace(/^\s*(hey|hi|ok|okay)[\s,]*(a\s?corn|acorn)[\s,.]*/i, "").trim() || input.trim());
+  const l = q.toLowerCase(); const hi = isHinglish(input);
   const mem = (id?: string) => w.memories.find((m) => m.id === id);
   const focus = mem(ctx.focusId);
   const keep: Ctx = { ...ctx, pending: undefined };

@@ -21,6 +21,7 @@ Reading screenshots and PDFs uses **Claude** (vision) → title, kind (job / sch
 - **Morning digest** at `DIGEST_HOUR`: deadlines closing in (next 3 days), today's reminders, and up to two **forgotten** items — saved 7+ days ago, never revisited — each shown once.
 - **Ask in plain language** (typed, voice, or Telegram): *"anything due tomorrow?"*, *"did I save a question on binary search?"*, *"internship I saw last week"*. Answers come only from what you saved, with the source — or "I don't have that", never a guess.
 - **DSA concept linking**: on a concept page ask *"have I saved any question for this concept?"* — Acorn maps it to your saved LeetCode/GFG questions (14 pattern families), and tells you when you save a page that you already have practice questions for it.
+- **Voice-agent call (prototype, `/call`)**: Acorn "phones" you in the browser, picks something you saved (say, BFS and DFS), writes 3 questions **only from those notes**, asks them out loud, listens, and grades your spoken answers. Hang up early and it prepares a follow-up email ("want to schedule a call later?"); one tap books a real Acorn reminder. Needs `ANTHROPIC_API_KEY`. **Not built yet:** real phone-network calls and actually sending the email (they need a telephony provider, an email service and compliance with Indian telecom consent rules).
 - Desktop notifications from the extension and the web app, a Today panel on the home page, and a Library with the original screenshot next to the extracted facts.
 
 ## Run (no extra steps)

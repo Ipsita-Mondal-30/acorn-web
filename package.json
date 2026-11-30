@@ -7,7 +7,7 @@
     "build": "node init && next build",
     "start": "node init && next start -p 3100",
     "lint": "tsc --noEmit",
-    "test": "tsx tests/dsa.test.ts && tsx tests/platform.test.ts",
+    "test": "tsx tests/dsa.test.ts && tsx tests/platform.test.ts && tsx tests/hindi.test.ts",
     "test:platform": "tsx tests/platform.test.ts"
   },
   "dependencies": {
