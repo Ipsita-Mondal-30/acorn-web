@@ -24,6 +24,7 @@ h1 { font-size: 84px; font-weight: 800; line-height: 1.04; letter-spacing: -.025
 .pg { position: absolute; right: 96px; bottom: 34px; font-size: 20px; opacity: .6 }
 .note { margin-top: 22px; font-size: 22px; line-height: 1.4; opacity: .85 }
 div[style*='--x'] td { font-size: 22px; padding: 14px 20px; line-height: 1.32 } div[style*='--x'] th { font-size: 20px }
+.cmp td { font-size: 19px !important; padding: 9px 16px !important; line-height: 1.25 !important } .cmp th { font-size: 17px !important }
 table { width: 100%; border-collapse: separate; border-spacing: 0 9px; }
 th { text-align: left; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; padding: 0 24px 4px; opacity: .8 }
 td { padding: 16px 22px; font-size: 24px; line-height: 1.35; vertical-align: top }
@@ -66,6 +67,10 @@ def render(s, i, n):
     elif k == "stats":
         st = "".join(f'<div class="card stat" style="background:{th["card"]}"><b style="color:{acc}">{E(a)}</b><span>{E(c)}</span><em>{E(d)}</em></div>' for a, c, d in s["stats"])
         b = head(s, th, i) + f'<div class="body" style="max-height:440px">{st}</div><div class="note">{E(s["note"])}</div>'
+    elif k == "compare":
+        hd = "".join(f'<th style="{"color:%s;opacity:1" % acc if j == 4 else ""}">{E(h)}</th>' for j, h in enumerate(s["head"]))
+        rows = "".join("<tr>" + "".join((f'<td style="background:{acc if j == 4 else th["card"]};color:{"#111" if j == 4 else th["cardfg"]};font-weight:{800 if j in (0, 4) else 500}">{E(c)}</td>') for j, c in enumerate(r)) + "</tr>" for r in s["rows"])
+        b = head(s, th, i) + f'<div class="cmp" style="margin-top:8px;--x:1"><table><tr>{hd}</tr>{rows}</table></div><div class="note" style="font-weight:700;font-size:24px;margin-top:10px">{E(s["note"])}</div>'
     elif k == "shots":
         sh = "".join(f'<div style="flex:1;display:flex;flex-direction:column;gap:16px"><img src="{E(p)}" style="width:100%;border-radius:22px;border:5px solid #111;box-shadow:10px 10px 0 rgba(0,0,0,.3);object-fit:cover;object-position:top;height:420px"><div style="font-size:24px;font-weight:700">{E(c)}</div></div>' for p, c in s["shots"])
         b = head(s, th, i) + f'<div class="body" style="gap:34px;margin-top:34px">{sh}</div>'

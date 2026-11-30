@@ -1,6 +1,6 @@
 # Acorn: 3-minute pitch video script
 
-Format: YouTube (public or unlisted), 3:00 maximum. About 370 spoken words including your five demo phrases, which is roughly 2:40 of speech at a relaxed pace plus pauses while the app responds. Read it aloud once with a timer before recording.
+Format: YouTube (public or unlisted), 3:00 maximum. About 410 spoken words including your five demo phrases. That is roughly 2:50 at a brisk, confident pace, so trim the demo narration first if you run over. Hard limit: 3:00. Read it aloud once with a timer before recording.
 
 **Tone:** a founder who thinks like a Harvard-trained operator and a builder: story first, then the problem with numbers, then proof by demo, then how it works, then the ask. Calm, confident, a little funny.
 
@@ -77,6 +77,10 @@ Record this as one continuous screen capture with your voice audible. Do each st
 > **[On screen: Telegram message arriving on a phone, or the Today panel on the Home page]**
 >
 > "And Acorn comes after *you*: a server-side clock pushes reminders to your phone on Telegram, even with every browser closed, plus a morning digest."
+>
+> **[On screen: slide 9, "Others store. Acorn listens and chases you."]**
+>
+> "That is the difference. Notes apps store. Voice assistants answer from the open web. Acorn closes the loop: you speak, it reads the screenshot and finds the deadline, and then it chases you. And it only answers from what you actually saved."
 
 *Only show the Telegram push if you have set a real bot token and tested it. If not, show the Today panel and say "reminders are pushed to your phone through a Telegram bot".*
 
@@ -92,6 +96,7 @@ Record this as one continuous screen capture with your voice audible. Do each st
 
 - **Why is voice central, not decoration?** The core problem is that capture takes effort. Voice is the lowest-effort input, and it is how our users already prefer to interact. Without voice, the product reverts to the typing chore that causes the problem.
 - **Why does this matter for India?** Mixed Hindi-English speech, a mobile-first population, and high-stakes deadlines (exams, scholarships, internships) make a hands-free, multilingual memory unusually valuable.
+- **How is it different? (USP)** Notes apps store what you type. Read-later apps store links. Voice assistants answer from the open web. Acorn is the one loop that goes from a spoken sentence, to reading a screenshot into a deadline and next step, to a reminder pushed to your phone, with answers only from what you saved. Category-level comparison; individual products vary.
 - **What is the moat?** The loop, not any one feature: capture by voice anywhere, reading with deadlines extracted, and a clock that pushes you. Plus grounded answers that never guess, which builds trust.
 - **What are the risks?** Browser speech recognition varies by browser and sends audio to Google in Chrome (mitigation: optional self-hosted Whisper). Claude API cost and rate limits (mitigation: quotas, friendly fallbacks). Both are on the dependencies slide.
 - **What is honestly not built yet?** Direct WhatsApp integration, auto-import of Instagram or LinkedIn saved lists, semantic search, multi-user accounts, Telegram voice notes.

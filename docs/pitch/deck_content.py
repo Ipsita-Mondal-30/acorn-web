@@ -63,6 +63,17 @@ SLIDES = [
              ("✋", "No guessing", "Answers are grounded in your own saves, with sources. Missing information is stated, not made up."),
              ("🔌", "Works without keys", "No key? Voice still runs on the browser's engine and Acorn says \"key not set\" for Claude features. Self-host Whisper if you want audio to stay on your server.")]),
 
+ dict(kind="compare", theme="blue", num="", label="how we are different", title="Others store. Acorn listens and chases you.",
+      sub="Typical behaviour by category. Individual products vary; this is not a product-by-product review.",
+      head=("", "Notes apps", "Read-later and bookmarks", "General voice assistants", "Acorn"),
+      rows=[("Voice is the main way in", "Typing (dictation optional)", "Paste or share a link", "Yes, but not tied to what you saved", "Yes, by design"),
+            ("Reads screenshots into a deadline and next step", "Mostly stores the image", "Links and articles only", "No", "Yes, via Claude vision"),
+            ("Reminds you without being asked", "Only if you set one by hand", "Rarely", "Only if you set one by hand", "Yes: server clock, digest, resurfacing"),
+            ("Answers only from what you saved, with sources", "Search results", "Search results", "Answers from the open web", "Yes, or \"I don't have that\""),
+            ("Hindi, English and Hinglish together", "Varies", "Varies", "Varies", "Built for it"),
+            ("Self-hostable, runs without keys", "Rarely", "Rarely", "No", "Yes: docker compose up")],
+      note="Our USP in one line: the only loop that goes from a spoken sentence to a deadline reminder on your phone."),
+
  dict(kind="market", theme="cream", num="07.", label="market opportunity", title="A very large market that already speaks to its phone.",
       sub="Top-down sizing from public figures. Overlaps exist, and the beachhead is deliberately narrow.",
       tiers=[("TAM", "~958M", "active internet users in India", "IAMAI-Kantar, 2025"),

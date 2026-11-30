@@ -60,6 +60,17 @@ for idx, s in enumerate(SLIDES, 1):
             x = 0.65 + i * (w + gap); box(sl, x, 3.05, w, 2.9, th["card"])
             tb(sl, x + 0.25, 3.25, w - 0.5, 1.0, a, 52, th["acc"], True); tb(sl, x + 0.25, 4.4, w - 0.5, 0.9, c, 16, th["fg"], True); tb(sl, x + 0.25, 5.35, w - 0.5, 0.5, d, 10.5, th["fg"])
         tb(sl, 0.65, 6.2, 12, 0.7, s["note"], 11.5, th["fg"])
+    elif k == "compare":
+        head(sl, s, th); widths = [3.0, 2.2, 2.2, 2.3, 2.4]; y = 3.0; x = 0.65
+        for j, hd in enumerate(s["head"]): tb(sl, x + 0.1, y, widths[j], 0.3, hd.upper(), 10, th["acc"] if j == 4 else th["fg"], True); x += widths[j]
+        y += 0.38
+        for r in s["rows"]:
+            x = 0.65
+            for j, c in enumerate(r):
+                box(sl, x + 0.03, y, widths[j] - 0.06, 0.52, th["acc"] if j == 4 else th["card"], 0.15)
+                tb(sl, x + 0.12, y + 0.05, widths[j] - 0.24, 0.45, c, 9.5, "#111111" if j == 4 else th["cardfg"], j in (0, 4)); x += widths[j]
+            y += 0.58
+        tb(sl, 0.65, 6.85, 12, 0.3, s["note"], 12, th["fg"], True)
     elif k == "shots":
         head(sl, s, th); w = (W - 1.3 - 0.5) / 3
         for i, (pth, cap) in enumerate(s["shots"]):
