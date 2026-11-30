@@ -36,7 +36,7 @@ td:first-child { border-radius: 22px 0 0 22px; font-weight: 700 } td:last-child 
 .stat b { display: block; font-size: 120px; font-weight: 800; line-height: 1; letter-spacing: -.03em }
 .stat span { display: block; font-size: 30px; font-weight: 700; margin-top: 14px; line-height: 1.25 }
 .stat em { display: block; font-size: 20px; margin-top: 14px; opacity: .75; font-style: normal }
-ul { list-style: none; display: flex; flex-direction: column; gap: 12px } li { font-size: 24px; line-height: 1.35; padding-left: 28px; position: relative } li:before { content: '•'; position: absolute; left: 4px }
+ul { list-style: none; display: flex; flex-direction: column; gap: 12px } li { font-size: var(--li, 24px); line-height: 1.35; padding-left: 28px; position: relative } li:before { content: '•'; position: absolute; left: 4px }
 """
 
 def theme_css(t):
@@ -89,8 +89,8 @@ def render(s, i, n):
              f'<div class="card" style="flex:1.3;background:{acc};color:#fff"><h3 style="font-size:32px">{E(s["side_title"])}</h3><ul>{side}</ul></div></div>'
              f'<div class="note">{E(s["side_note"])}</div>')
     elif k == "traction":
-        cols = "".join(f'<div class="card" style="background:{th["card"]}"><h3 style="color:{acc}">{E(t)}</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in items)}</ul></div>' for t, items in s["cols"])
-        b = head(s, th, i) + f'<div class="body" style="max-height:540px">{cols}</div><div class="note">{E(s["note"])}</div>'
+        cols = "".join(f'<div class="card" style="--li:21px;gap:10px;background:{th["card"]}"><h3 style="color:{acc}">{E(t)}</h3><ul>{"".join(f"<li>{E(x)}</li>" for x in items)}</ul></div>' for t, items in s["cols"])
+        b = head(s, th, i) + f'<div class="body" style="max-height:520px">{cols}</div><div class="note">{E(s["note"])}</div>'
     elif k == "closing":
         ppl = "".join(f'<div class="card" style="flex:none;width:520px;background:{th["card"]}"><h3 style="font-size:44px">{E(a)}</h3><p style="font-size:28px;color:{acc}">{E(r)}</p></div>' for a, r in s["people"])
         b = (f'<div class="top"><span>Pitch deck</span><span></span></div><h1 style="font-size:190px;margin-top:70px;color:{acc}">{E(s["title"])}</h1>'

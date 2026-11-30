@@ -122,7 +122,7 @@ SLIDES = [
 
  dict(kind="traction", theme="brown", num="12.", label="traction and roadmap", title="The core product is live. Next we validate.",
       sub="A working prototype today. We list what is built and what is not.",
-      cols=[("Built and tested", ["Voice loop: mic and hotkey, spoken replies, Hindi (Devanagari) and Hinglish", "Capture: Chrome extension, Telegram bot, share sheet, Inbox", "Claude vision for screenshots and PDFs, duplicate detection", "Server clock, morning digest, resurfacing", "Voice-agent call prototype: spoken quiz from your notes, hang-up email", "55 automated checks pass; docker compose up works with no keys"]),
+      cols=[("Built and tested", ["Voice loop: mic, hotkey, spoken replies, Hindi and Hinglish", "Capture: Chrome extension, Telegram bot, share sheet, Inbox", "Claude vision reads screenshots and PDFs", "Server clock, morning digest, resurfacing", "Voice-agent call prototype with hang-up email", "70 automated checks pass; docker compose up needs no keys"]),
             ("Next 6 months", ["Pilot with student and placement groups", "Calling agent on real phones, plus sending the follow-up email", "Telegram voice notes (via Whisper)", "Per-user quotas and a hosted plan"]),
             ("Not built yet", ["Phone-network calls and email sending", "Direct WhatsApp integration", "Auto-import of saved lists, semantic search, multi-user"])],
       note="Built by voice too: the product brief and every change request were dictated with Wispr Flow."),
